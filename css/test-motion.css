@@ -1,0 +1,720 @@
+/* TEST-ONLY motion layer. Remove its <link> and companion <script> to revert. */
+/* Shorter hero with a blue horizon: no translucent white wash over the wave. */
+#view-home .ut-hero {
+  padding-bottom: 76px;
+  background:
+    radial-gradient(ellipse 88% 54% at 50% 88%, rgba(96, 165, 250, 0.55), rgba(29, 94, 242, 0.24) 45%, transparent 75%),
+    radial-gradient(ellipse at 20% 14%, rgba(56, 189, 248, 0.2), transparent 48%),
+    linear-gradient(180deg, var(--bg-hero-top) 0%, #071433 32%, #103283 63%, #3B82F6 77%, #2C69DC 91%, #103283 100%);
+}
+
+#view-home .ut-hero::after { content: none; }
+
+#view-home .ut-wave-canvas {
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.9) 24%,
+    rgba(0, 0, 0, 0.85) 78%, rgba(0, 0, 0, 0.5) 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.9) 24%,
+    rgba(0, 0, 0, 0.85) 78%, rgba(0, 0, 0, 0.5) 96%, transparent 100%);
+}
+
+/* Place the badge midpoint on the hero/body boundary. The opt-in preview
+   begins exactly where its 72px connector ends. */
+#view-home .ut-bridge-wrap {
+  margin-top: -31px;
+  padding-bottom: 56px;
+  margin-bottom: 40px;
+}
+
+#view-home.ut-has-preview .ut-bridge-wrap { margin-bottom: 16px; }
+
+#view-home .ut-preview-section {
+  padding: 0 20px 64px;
+}
+
+#view-home .ut-preview-section .ut-clean-card {
+  width: 100%;
+}
+
+#view-home .ut-preview-section .ut-clean-top {
+  gap: 14px 24px;
+}
+
+#view-home .ut-preview-section .ut-clean-title-row {
+  flex: 1 1 330px;
+}
+
+#view-home .ut-preview-filename {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-main);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#view-home .ut-preview-duration,
+#view-home .ut-preview-time {
+  color: var(--text-muted);
+  font: 500 11px/1.5 var(--font-mono);
+  flex: none;
+}
+
+#view-home .ut-preview-section .ut-clean-wave {
+  margin: 0 4px 0 0;
+  flex: none;
+}
+
+#view-home .ut-preview-section .ut-clean-wave i:nth-child(1),
+#view-home .ut-preview-section .ut-clean-wave i:nth-child(6) { height: 6px; }
+#view-home .ut-preview-section .ut-clean-wave i:nth-child(2),
+#view-home .ut-preview-section .ut-clean-wave i:nth-child(5) { height: 11px; }
+#view-home .ut-preview-section .ut-clean-wave i:nth-child(3) { height: 16px; }
+#view-home .ut-preview-section .ut-clean-wave i:nth-child(4) { height: 9px; }
+
+#view-home .ut-preview-section .ut-clean-pill-tabs {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+#view-home .ut-preview-section .ut-clean-col {
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+#view-home .ut-preview-section .ut-clean-label {
+  margin-bottom: 14px;
+}
+
+#view-home .ut-preview-section .ut-clean-row {
+  align-items: flex-start;
+  margin-bottom: 5px;
+  font: inherit;
+  color: var(--text-main);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+#view-home .ut-preview-row-content {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+
+#view-home .ut-preview-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 3px;
+}
+
+#view-home .ut-preview-speaker {
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+#view-home .ut-preview-row-text {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+#view-home .ut-preview-section :is(.ut-clean-row, .ut-clean-tab, .ut-clean-chip):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#view-home .ut-preview-translations { flex: 1 1 auto; }
+
+#view-home .ut-preview-section .ut-clean-ckb-item {
+  gap: 10px;
+  margin: 0 0 5px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+#view-home .ut-preview-section .ut-clean-ckb-item.is-active {
+  background: #F4F8FF;
+  border-color: #EAF1FC;
+}
+
+#view-home .ut-preview-section .ut-clean-check {
+  margin-top: 4px;
+}
+
+#view-home .ut-preview-translation {
+  min-width: 0;
+  color: var(--text-main);
+  font-size: 14px;
+  line-height: 1.8;
+  padding-block: 2px;
+  overflow-wrap: break-word;
+}
+
+#view-home .ut-preview-section .ut-clean-foot {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+#view-home .ut-preview-section .ut-clean-chip {
+  cursor: pointer;
+}
+
+/* Typography is scoped to Home; base palette and other views remain intact. */
+#view-home .ut-section-head { max-width: 70ch; }
+#view-home .ut-section-head .ut-h2 { line-height: 1.25; }
+#view-home .ut-section-head .ut-lead {
+  max-width: 62ch;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+#view-home .ut-section .ut-card .ut-h3 {
+  margin-bottom: 10px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+#view-home .ut-section .ut-card .ut-muted { line-height: 1.7; }
+#view-home .ut-stat-card { min-width: 0; }
+#view-home .ut-stat-lbl { line-height: 1.4; }
+#view-home .ut-stat-sub { line-height: 1.5; }
+
+/* A quieter card edge and layered depth without changing the featured plan. */
+#view-home :is(.ut-card:not(.ut-card-featured), .ut-stat-card, .ut-price-card:not(.ut-card-featured)),
+.ut-view.is-active:not(#view-home) .ut-card:not(.ut-player) {
+  border-color: #D5E2F7;
+  box-shadow: 0 12px 30px -22px rgba(11, 31, 77, 0.22),
+              0 5px 16px -12px rgba(29, 94, 242, 0.16);
+}
+
+#view-home .ut-preview-section .ut-clean-card {
+  box-shadow: 0 24px 56px -32px rgba(11, 31, 77, 0.27),
+              0 10px 28px -20px rgba(29, 94, 242, 0.2);
+}
+
+#view-home > .ut-section {
+  padding-block: clamp(56px, 6vw, 72px);
+}
+
+#view-home .ut-section-head {
+  margin-bottom: clamp(28px, 3vw, 36px);
+}
+
+#view-home .ut-card-pad { padding: clamp(20px, 2vw, 26px); }
+
+/* Give Arabic-script glyphs room without changing saved subtitle font sizes. */
+#view-workspace .ut-seg-card textarea.sorani-rtl {
+  line-height: 1.8;
+  min-height: 88px;
+  padding-block: 12px;
+}
+
+#view-workspace .ut-live-sub-ckb { line-height: 1.8; }
+
+body.lang-ckb #view-home .ut-faq :is(summary, p) {
+  font-family: var(--font-arabic);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+/* Auth is opt-in and scoped: existing form IDs and submit handlers stay put. */
+#auth-modal.ut-backdrop {
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 44%, rgba(29, 94, 242, 0.19), transparent 62%),
+              rgba(4, 10, 24, 0.7);
+}
+
+#auth-modal .ut-modal.ut-auth-enhanced {
+  max-width: 476px;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid #D9E4F7;
+  box-shadow: 0 34px 90px -26px rgba(4, 10, 24, 0.55),
+              0 0 52px -18px rgba(29, 94, 242, 0.34);
+}
+
+#auth-modal .ut-auth-banner {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: center;
+  min-height: 88px;
+  padding: 16px 48px 16px 18px;
+  border-radius: 17px;
+  background: radial-gradient(circle at 12% 20%, rgba(96, 165, 250, 0.3), transparent 56%),
+              linear-gradient(135deg, #06112B, #0E2B6C);
+  color: #FFFFFF;
+}
+
+#auth-modal .ut-auth-wave {
+  grid-row: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(96, 165, 250, 0.16);
+  box-shadow: 0 0 20px rgba(96, 165, 250, 0.28);
+}
+
+#auth-modal .ut-auth-wave i {
+  width: 2px;
+  height: 10px;
+  border-radius: 2px;
+  background: #BFDBFE;
+}
+#auth-modal .ut-auth-wave i:nth-child(2),
+#auth-modal .ut-auth-wave i:nth-child(4) { height: 16px; }
+#auth-modal .ut-auth-wave i:nth-child(3) { height: 22px; }
+
+#auth-modal .ut-auth-brand { font-size: 14px; font-weight: 700; line-height: 1.3; }
+#auth-modal .ut-auth-reassurance {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #DCEAFF;
+}
+#auth-modal #auth-modal-title { margin-top: 18px !important; }
+#auth-modal #auth-modal-sub { line-height: 1.55; }
+#auth-modal .ut-modal-close {
+  top: 36px;
+  right: 36px;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+#auth-modal .ut-modal-close:hover { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+body.lang-ckb #auth-modal .ut-modal-close { left: 36px; right: auto; inset-inline-end: auto; }
+body.lang-ckb #auth-modal .ut-auth-banner { padding-inline: 48px 18px; }
+
+#auth-modal .ut-tab-group { border-radius: 999px; padding: 4px; }
+#auth-modal .ut-tab-btn {
+  min-width: 0;
+  border-radius: 999px;
+  line-height: 1.4;
+}
+#auth-modal .ut-tab-btn.is-active {
+  box-shadow: 0 3px 10px -4px rgba(11, 31, 77, 0.22);
+}
+
+#auth-modal .ut-auth-input-wrap { position: relative; }
+#auth-modal .ut-auth-input-wrap .ut-input {
+  min-height: 44px;
+  padding-left: 42px;
+}
+#auth-modal #auth-password { padding-right: 78px !important; }
+#auth-modal .ut-auth-input-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  z-index: 1;
+  display: flex;
+  color: #8292AC;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+#auth-modal .ut-auth-input-wrap:focus-within .ut-auth-input-icon { color: var(--accent); }
+#auth-modal .ut-auth-input-wrap .ut-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(29, 94, 242, 0.16);
+}
+#auth-modal .ut-input[aria-invalid="true"] { border-color: #DC4D62; }
+#auth-modal .ut-auth-field-error {
+  margin: 6px 0 0;
+  color: #B42335;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#auth-modal .ut-auth-field-error:empty { display: none; }
+#auth-modal #toggle-pw-btn {
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #F4F8FF;
+}
+#auth-modal #toggle-pw-btn:hover { background: #E6EFFF; }
+#auth-modal :is(.ut-modal-close, .ut-tab-btn, #toggle-pw-btn, .ut-auth-demo):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#auth-modal #auth-submit-btn.is-loading::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #FFFFFF;
+  border-radius: 50%;
+  flex: none;
+}
+
+#auth-modal .ut-auth-footer { margin-top: 20px; text-align: center; }
+#auth-modal .ut-auth-separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+#auth-modal .ut-auth-separator::before,
+#auth-modal .ut-auth-separator::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #D9E4F7;
+}
+#auth-modal .ut-auth-demo {
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid #D9E4F7;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+#auth-modal .ut-auth-demo:hover { background: #F4F8FF; }
+
+/* CTA horizon: independent of the scroll-linked section dividers. */
+#view-home .ut-bottom-dark { overflow-x: hidden; }
+
+#view-home .ut-bottom-dark::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  z-index: 3;
+  pointer-events: none;
+  background: rgba(29, 94, 242, 0.16);
+}
+
+@media (max-width: 720px) {
+  #view-home .ut-preview-section { padding-inline: 16px; padding-bottom: 52px; }
+  #view-home .ut-preview-section .ut-clean-col { padding: 18px; }
+  #view-home .ut-section-head { padding-inline: 4px; }
+}
+
+#view-home .ut-bridge-wrap::before {
+  content: "";
+  position: absolute;
+  top: 31px;
+  inset-inline: 0;
+  height: 1px;
+  pointer-events: none;
+  background: #FFFFFF;
+}
+
+#view-home .ut-bridge-badge {
+  position: relative;
+  z-index: 3;
+  box-shadow: 0 18px 40px -10px rgba(29, 94, 242, 0.45),
+              0 4px 12px -2px rgba(4, 10, 24, 0.2);
+}
+
+#view-home .ut-connector-line {
+  position: absolute;
+  /* The absolute containing block ends inside the badge's 4px border.
+     Offset by that border so the visible line begins at its outside edge. */
+  top: 100%;
+  margin-top: 4px;
+  left: 50%;
+  width: 1.5px;
+  height: 72px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(180deg, #60A5FA, #1D5EF2 68%, rgba(29, 94, 242, 0.16));
+  box-shadow: 0 0 7px rgba(29, 94, 242, 0.5);
+}
+
+#view-home .ut-connector-line::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(96, 165, 250, 0.5), #60A5FA);
+  background-size: 100% 18px;
+  background-repeat: no-repeat;
+  background-position: center top;
+  filter: drop-shadow(0 0 4px rgba(96, 165, 250, 0.5));
+  transform: translate3d(0, var(--ut-beam-shift, 0px), 0);
+}
+
+#view-home .ut-connector-line::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translate3d(-50%, calc(-50% + var(--ut-beam-shift, 0px)), 0);
+  background: #1D5EF2;
+  box-shadow: 0 0 8px rgba(29, 94, 242, 0.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #auth-modal .ut-auth-wave i { animation: utAuthWave 1.6s ease-in-out infinite alternate; }
+  #auth-modal .ut-auth-wave i:nth-child(even) { animation-delay: -0.6s; }
+  #auth-modal .ut-auth-wave i:nth-child(3) { animation-delay: -1.1s; }
+  @keyframes utAuthWave {
+    from { transform: scaleY(0.65); opacity: 0.65; }
+    to { transform: scaleY(1.08); opacity: 1; }
+  }
+  #auth-modal #auth-submit-btn.is-loading::before { animation: utAuthSpin 0.8s linear infinite; }
+  @keyframes utAuthSpin { to { transform: rotate(360deg); } }
+  #auth-modal .ut-tab-btn,
+  #auth-modal .ut-auth-demo { transition: background-color 220ms ease, box-shadow 220ms ease, color 220ms ease; }
+
+  #view-home .ut-bottom-dark::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: clamp(110px, 24vw, 300px);
+    height: 3px;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, #60A5FA, #1D5EF2, transparent);
+    box-shadow: 0 0 12px rgba(96, 165, 250, 0.3),
+                0 0 26px rgba(29, 94, 242, 0.16);
+    animation: utBeamSlide 5s ease-in-out infinite;
+  }
+
+  @keyframes utBeamSlide {
+    0% { transform: translate3d(calc(-100% + var(--ut-beam-shift, 0px)), 0, 0); opacity: 0; }
+    12% { opacity: 0.8; }
+    88% { opacity: 0.8; }
+    100% { transform: translate3d(calc(100vw + var(--ut-beam-shift, 0px)), 0, 0); opacity: 0; }
+  }
+
+  /* With a preview below, keep the connector anchored to its top edge while
+     retaining the badge's breathing blue halo and equalizer animation. */
+  #view-home.ut-has-preview .ut-bridge-badge {
+    animation: utBridgeGlow 5.6s ease-in-out infinite;
+  }
+
+  @keyframes utBridgeGlow {
+    0%, 100% {
+      box-shadow: 0 18px 40px -10px rgba(29, 94, 242, 0.45),
+                  0 4px 12px -2px rgba(4, 10, 24, 0.2);
+    }
+    50% {
+      box-shadow: 0 22px 42px -12px rgba(29, 94, 242, 0.49),
+                  0 5px 18px -2px rgba(4, 10, 24, 0.24),
+                  0 0 28px rgba(56, 189, 248, 0.15);
+    }
+  }
+
+  #view-home .ut-connector-line::before {
+    animation: utStreakTravel 2.8s linear infinite;
+  }
+
+  #view-home .ut-connector-line::after {
+    animation: utDotTravel 2.8s linear infinite;
+  }
+
+  @keyframes utDotTravel {
+    0% { top: 0; opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  @keyframes utStreakTravel {
+    0% { background-position: center top; opacity: 0; }
+    12% { opacity: 0.7; }
+    88% { opacity: 0.7; }
+    100% { background-position: center bottom; opacity: 0; }
+  }
+
+  .ut-bridge-badge {
+    animation: utFloat 5.6s ease-in-out infinite;
+  }
+
+  @keyframes utFloat {
+    0%, 100% {
+      transform: translateY(0);
+      box-shadow: 0 18px 40px -10px rgba(29, 94, 242, 0.45),
+                  0 4px 12px -2px rgba(4, 10, 24, 0.2);
+    }
+    50% {
+      transform: translateY(-5px);
+      box-shadow: 0 22px 42px -12px rgba(29, 94, 242, 0.49),
+                  0 5px 18px -2px rgba(4, 10, 24, 0.24),
+                  0 0 28px rgba(56, 189, 248, 0.15);
+    }
+  }
+
+  .ut-bridge-badge svg line {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: utEqualizer 1.85s ease-in-out infinite alternate;
+  }
+
+  .ut-bridge-badge svg line:nth-child(2) { animation-delay: -0.65s; animation-duration: 1.55s; }
+  .ut-bridge-badge svg line:nth-child(3) { animation-delay: -1.15s; animation-duration: 2.05s; }
+  .ut-bridge-badge svg line:nth-child(4) { animation-delay: -0.4s; animation-duration: 1.7s; }
+  .ut-bridge-badge svg line:nth-child(5) { animation-delay: -0.95s; animation-duration: 1.95s; }
+
+  @keyframes utEqualizer {
+    from { transform: scaleY(0.68); }
+    to { transform: scaleY(1.06); }
+  }
+
+  /* JS only enables reveal after it has set up the observer. With JS off, all
+     content stays visible. Only home marketing cards are targeted. */
+  html.ut-test-motion-ready #view-home .ut-test-reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 650ms ease, transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  html.ut-test-motion-ready #view-home .ut-test-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #view-home :is(.ut-card, .ut-stat-card, .ut-price-card, .ut-faq),
+  .ut-view.is-active :is(.ut-card:not(.ut-player), .ut-stat-card, .ut-price-card) {
+    transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+                box-shadow 300ms ease, border-color 300ms ease;
+  }
+
+  #view-home :is(.ut-card, .ut-stat-card, .ut-price-card, .ut-faq):hover,
+  .ut-view.is-active :is(.ut-card:not(.ut-player), .ut-stat-card, .ut-price-card):hover {
+    transform: translateY(-3px);
+    border-color: rgba(96, 165, 250, 0.38);
+    box-shadow: 0 22px 42px -24px rgba(11, 31, 77, 0.3),
+                0 10px 24px -16px rgba(29, 94, 242, 0.24),
+                inset 0 0 0 1px rgba(56, 189, 248, 0.1);
+  }
+
+  html.ut-test-motion-ready #view-home .ut-test-reveal.is-visible:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Keep the existing featured dark card's stronger blue depth. */
+  #view-home .ut-card-featured.ut-price-card:hover {
+    box-shadow: 0 28px 56px -22px rgba(29, 94, 242, 0.55),
+                0 0 24px rgba(56, 189, 248, 0.12);
+  }
+
+  .ut-btn:not(:disabled):not(.is-locked) {
+    transition-duration: 280ms;
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .ut-btn:is(.ut-btn-outline, .ut-btn-soft, .ut-btn-glass, .ut-btn-dark, .ut-btn-danger):not(:disabled):not(.is-locked):hover {
+    box-shadow: 0 14px 26px -15px rgba(29, 94, 242, 0.33),
+                0 5px 12px -9px rgba(11, 31, 77, 0.18);
+  }
+
+  .ut-nav-btn,
+  .ut-clean-tab,
+  .ut-tab-btn,
+  .ut-subtitle-presets .ut-btn,
+  .ut-faq,
+  .ut-faq .ut-faq-chevron {
+    transition-duration: 280ms;
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .ut-nav-btn { transition-property: background-color, color, box-shadow; }
+  .ut-tab-btn { transition-property: background-color, color, box-shadow; }
+  .ut-faq { transition-property: box-shadow, border-color, transform; }
+
+  .ut-faq[open] > :not(summary) {
+    animation: utFaqOpen 280ms ease-out both;
+  }
+
+  @keyframes utFaqOpen {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* No bar immediately after the four stats cards. */
+  #view-home > .ut-section:not(#home-features) {
+    position: relative;
+    overflow-x: clip;
+  }
+
+  #view-home > .ut-section:not(#home-features)::before,
+  #view-home > .ut-section:not(#home-features)::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #view-home > .ut-section:not(#home-features)::before {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(29, 94, 242, 0.13),
+      rgba(96, 165, 250, 0.26), rgba(29, 94, 242, 0.13));
+  }
+
+  html.ut-test-beam-ready #view-home > .ut-section:not(#home-features)::after {
+    top: -1px;
+    left: 0;
+    width: clamp(120px, 24vw, 320px);
+    height: 3px;
+    opacity: var(--ut-beam-opacity, 0);
+    transform: translate3d(var(--ut-beam-shift, -320px), 0, 0);
+    background: linear-gradient(90deg, transparent, #60A5FA, #1D5EF2, transparent);
+    box-shadow: 0 0 12px rgba(96, 165, 250, 0.3),
+                0 0 26px rgba(29, 94, 242, 0.16);
+    will-change: transform, opacity;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-home .ut-bottom-dark::after {
+    content: none;
+    animation: none;
+  }
+  #view-home .ut-connector-line::before {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+  #view-home .ut-connector-line::after {
+    animation: none;
+    top: 100%;
+    opacity: 0.65;
+    transform: translate3d(-50%, -50%, 0);
+  }
+  .ut-bridge-badge,
+  .ut-bridge-badge svg line,
+  .ut-faq[open] > :not(summary) {
+    animation: none;
+  }
+  html.ut-test-motion-ready #view-home .ut-test-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  /* Keep the blueprint divider static; never move the light beam. */
+  #view-home > .ut-section:not(#home-features) {
+    position: relative;
+    overflow-x: clip;
+  }
+  #view-home > .ut-section:not(#home-features)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    pointer-events: none;
+    background: rgba(29, 94, 242, 0.18);
+  }
+}

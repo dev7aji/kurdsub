@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KurdSub | English Audio to Kurdish Sorani Translator</title>
+
+  <!-- SEO -->
+  <meta name="description" content="KurdSub turns English audio and video into timed, natural Iraqi Kurdish Sorani (ckb_Arab) subtitles — locally and privately. Edit side by side and export UTF-8 SRT, VTT, TXT, JSON, or a burned-in MP4." />
+  <meta name="keywords" content="English to Kurdish Sorani, Sorani subtitles, ckb_Arab, Kurdish translator, audio transcription, Whisper, NLLB-200, SRT export, RTL subtitles" />
+  <meta name="author" content="KurdSub" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#040A18" />
+  <link rel="canonical" href="https://your-domain.com/" />
+
+  <!-- Open Graph / Social sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="KurdSub" />
+  <meta property="og:title" content="KurdSub | English Audio to Kurdish Sorani Translator" />
+  <meta property="og:description" content="Turn English recordings into natural Kurdish Sorani (ckb_Arab) subtitles privately and export RTL-ready SRT, VTT, TXT, and JSON files." />
+  <meta property="og:url" content="https://your-domain.com/" />
+  <meta property="og:image" content="https://your-domain.com/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="KurdSub — English audio to Kurdish Sorani subtitles" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="KurdSub | English Audio to Kurdish Sorani Translator" />
+  <meta name="twitter:description" content="Turn English recordings into natural Kurdish Sorani (ckb_Arab) subtitles privately and export RTL-ready SRT, VTT, TXT, and JSON files." />
+  <meta name="twitter:image" content="https://your-domain.com/assets/og-image.png" />
+  <meta name="twitter:image:alt" content="KurdSub — English audio to Kurdish Sorani subtitles" />
+
+  <!-- Icons & PWA manifest -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <!-- Runtime configuration (replaced at build time from .env) -->
+  <meta name="undertone-api-url" content="" />
+  <meta name="undertone-site-url" content="https://your-domain.com" />
+  <meta name="undertone-max-file-mb" content="500" />
+  <meta name="undertone-request-timeout-ms" content="30000" />
+
+  <!-- Fonts with clean offline system fallbacks -->
+
+
+
+
+  <!-- External stylesheet: KurdSub visual design -->
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/test-motion.css" />
+
+  <!-- Structured data for search engines -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "KurdSub",
+      "url": "https://your-domain.com/",
+      "description": "English audio to Iraqi Kurdish Sorani (ckb_Arab) subtitle translator and timeline studio with RTL-ready SRT, VTT, TXT, and JSON export.",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any",
+      "inLanguage": ["en", "ckb"],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+  </script>
+</head>
+<body>
+
+  <a class="ut-skip-link" href="#main-content">Skip to main content</a>
+
+  <div id="maintenance-banner" class="ut-maintenance ut-hidden" role="alert">
+    <strong>Maintenance mode</strong>
+    <span id="maintenance-message">KurdSub is temporarily under maintenance. Uploads are paused. Please check back shortly.</span>
+  </div>
+  <div id="global-announcement" class="ut-announcement ut-hidden" role="status" aria-live="polite"></div>
+
+  <!-- ================= FLOATING DARK GLASS NAVBAR ================= -->
+  <div class="ut-header-wrap">
+    <nav class="ut-nav" aria-label="Primary navigation">
+      <!-- Brand -->
+      <button type="button" class="ut-brand" onclick="navigateTo('home')" aria-label="KurdSub Home">
+        <span class="ut-brand-icon">
+          <svg class="ut-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="4" y1="10" x2="4" y2="14"></line>
+            <line x1="8" y1="6" x2="8" y2="18"></line>
+            <line x1="12" y1="3" x2="12" y2="21"></line>
+            <line x1="16" y1="7" x2="16" y2="17"></line>
+            <line x1="20" y1="10" x2="20" y2="14"></line>
+          </svg>
+        </span>
+        <span>kurdsub</span>
+      </button>
+
+      <!-- Desktop Links -->
+      <div class="ut-nav-links">
+        <button type="button" data-nav="home" class="ut-nav-btn is-active" onclick="navigateTo('home')">Home</button>
+        <button type="button" data-nav="features" class="ut-nav-btn" onclick="goToHomeSection('home-features')">Features</button>
+        <button type="button" data-nav="pricing" class="ut-nav-btn" onclick="goToHomeSection('home-pricing')">Free Trial</button>
+        <button type="button" data-nav="upload" class="ut-nav-btn" onclick="navigateTo('upload')">Upload</button>
+        <button type="button" data-nav="workspace" class="ut-nav-btn" onclick="navigateTo('workspace')">Workspace</button>
+        <button type="button" data-nav="projects" class="ut-nav-btn" onclick="navigateTo('projects')">Projects</button>
+        <button type="button" data-nav="settings" class="ut-nav-btn" onclick="navigateTo('settings')">
+          <svg class="ut-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Account</span>
+        </button>
+      </div>
+
+      <!-- Right Auth & CTA Controls -->
+      <div class="ut-nav-actions">
+        <button type="button" id="nav-login-btn" class="ut-btn-login hide-xs" onclick="openAuthModal('login')">Log in</button>
+
+        <div id="nav-user-menu-wrap" class="ut-user-wrap ut-hidden">
+          <button type="button" class="ut-user-trigger" onclick="toggleUserMenu()" aria-haspopup="menu" aria-expanded="false">
+            <span id="nav-user-avatar" class="ut-avatar">U</span>
+            <span id="nav-user-short" class="hide-xs">User</span>
+            <svg class="ut-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div id="nav-user-dropdown" class="ut-user-menu ut-hidden" role="menu">
+            <div class="ut-user-menu-head">
+              <p id="menu-user-name" class="ut-user-menu-name">User</p>
+              <p id="menu-user-email" class="ut-user-menu-email">you@example.com</p>
+            </div>
+            <button type="button" class="ut-menu-item" onclick="navigateTo('projects'); toggleUserMenu(false);">Saved Projects</button>
+            <button type="button" class="ut-menu-item" onclick="goToHomeSection('home-pricing'); toggleUserMenu(false);">Free Trial &amp; Plans</button>
+            <button type="button" class="ut-menu-item" onclick="navigateTo('settings'); toggleUserMenu(false);">Account &amp; Settings</button>
+            <div class="ut-menu-divider"></div>
+            <button type="button" class="ut-menu-item is-danger" onclick="logoutUser()">Sign out</button>
+          </div>
+        </div>
+
+        <button type="button" class="ut-btn-nav-cta" onclick="navigateTo('upload')">Start free</button>
+
+        <button type="button" id="mobile-menu-btn" class="ut-mobile-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu" aria-expanded="false">
+          <svg class="ut-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="ut-mobile-drawer ut-hidden">
+      <div class="ut-mobile-grid">
+        <button type="button" data-nav="home" class="ut-nav-btn is-active" onclick="navigateTo('home'); toggleMobileMenu(false);">Home</button>
+        <button type="button" data-nav="features" class="ut-nav-btn" onclick="goToHomeSection('home-features'); toggleMobileMenu(false);">Features</button>
+        <button type="button" data-nav="pricing" class="ut-nav-btn" onclick="goToHomeSection('home-pricing'); toggleMobileMenu(false);" style="color:#7DD3FC;font-weight:600;">Free Trial &amp; Plans</button>
+        <button type="button" data-nav="faq" class="ut-nav-btn" onclick="goToHomeSection('home-faq'); toggleMobileMenu(false);">FAQ</button>
+        <button type="button" data-nav="upload" class="ut-nav-btn" onclick="navigateTo('upload'); toggleMobileMenu(false);">Upload Audio</button>
+        <button type="button" data-nav="workspace" class="ut-nav-btn" onclick="navigateTo('workspace'); toggleMobileMenu(false);">Workspace</button>
+        <button type="button" data-nav="projects" class="ut-nav-btn" onclick="navigateTo('projects'); toggleMobileMenu(false);">Saved Projects</button>
+        <button type="button" data-nav="settings" class="ut-nav-btn" onclick="navigateTo('settings'); toggleMobileMenu(false);">Account &amp; Settings</button>
+      </div>
+      <div class="ut-mobile-auth">
+        <button type="button" id="mobile-login-btn" class="ut-btn ut-btn-glass ut-btn-sm ut-btn-full" onclick="openAuthModal('login'); toggleMobileMenu(false);">Log in</button>
+        <button type="button" id="mobile-signup-btn" class="ut-btn ut-btn-white ut-btn-sm ut-btn-full" onclick="openAuthModal('signup'); toggleMobileMenu(false);">Sign up</button>
+        <button type="button" id="mobile-logout-btn" class="ut-btn ut-btn-danger ut-btn-sm ut-btn-full ut-hidden" onclick="logoutUser(); toggleMobileMenu(false);">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main id="main-content" class="ut-main">
+
+    <!-- ================= VIEW 1: HOME / LANDING ================= -->
+    <section id="view-home" class="ut-view is-active">
+      <div class="ut-hero">
+        <div id="hero-waveform" class="ut-wave-canvas" aria-hidden="true"></div>
+
+        <div class="ut-hero-inner">
+          <div class="ut-hero-copy">
+          <h1 class="ut-hero-title">
+            Kurdish Sorani subtitles for your recordings.
+          </h1>
+
+          <p class="ut-hero-sub">
+            Transcribe and subtitle English audio or video on your own server.
+          </p>
+
+          <div class="ut-hero-cta">
+            <button type="button" class="ut-btn ut-btn-white" onclick="navigateTo('upload')">
+              <span>Upload a recording</span>
+            </button>
+            <button type="button" class="ut-btn ut-btn-glass" onclick="navigateTo('workspace')">
+              Open Workspace
+            </button>
+            <button type="button" class="ut-btn ut-btn-glass" onclick="goToHomeSection('home-how-it-works')">
+              See how it works
+            </button>
+          </div>
+
+          <div class="ut-stack-pills">
+            <span class="ut-stack-pill">FFmpeg</span>
+            <span class="ut-stack-pill">faster-whisper base</span>
+            <span class="ut-stack-pill">NLLB-200 600M INT8</span>
+            <span class="ut-stack-pill">SRT, VTT, TXT, JSON, MP4</span>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bridging Dark Square Wave Icon -->
+      <div class="ut-bridge-wrap">
+        <div class="ut-bridge-badge" aria-hidden="true">
+          <svg class="ut-svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="4" y1="10" x2="4" y2="14"></line>
+            <line x1="8" y1="6" x2="8" y2="18"></line>
+            <line x1="12" y1="3" x2="12" y2="21"></line>
+            <line x1="16" y1="7" x2="16" y2="17"></line>
+            <line x1="20" y1="10" x2="20" y2="14"></line>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Full-Width Bento Stats Strip -->
+      <div class="ut-stats-strip">
+        <div class="ut-container">
+          <div class="ut-grid-4">
+            <div class="ut-stat-card">
+              <div class="ut-stat-icon is-dark">
+                <svg class="ut-svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </div>
+              <div>
+                <p class="ut-stat-num">100%</p>
+                <p class="ut-stat-lbl">Self-hosted privacy</p>
+                <p class="ut-stat-sub">Runs on the server's CPU</p>
+              </div>
+            </div>
+
+            <div class="ut-stat-card">
+              <div class="ut-stat-icon">
+                <svg class="ut-svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path><line x1="3" y1="3" x2="21" y2="21"></line></svg>
+              </div>
+              <div>
+                <p class="ut-stat-num is-blue">0</p>
+                <p class="ut-stat-lbl">Third-party AI services</p>
+                <p class="ut-stat-sub">Recordings stay on this server</p>
+              </div>
+            </div>
+
+            <div class="ut-stat-card">
+              <div class="ut-stat-icon is-green">
+                <svg class="ut-svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+              </div>
+              <div>
+                <p class="ut-stat-num">10</p>
+                <p class="ut-stat-lbl">Audio &amp; video formats</p>
+                <p class="ut-stat-sub">MP3, WAV, MP4, MKV, MOV...</p>
+              </div>
+            </div>
+
+            <div class="ut-stat-card">
+              <div class="ut-stat-icon">
+                <svg class="ut-svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </div>
+              <div>
+                <p class="ut-stat-num">14 days</p>
+                <p class="ut-stat-lbl">Full Pro Free Trial</p>
+                <p class="ut-stat-sub">No credit card required</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features Section -->
+      <div id="home-features" class="ut-section">
+        <div class="ut-container">
+          <div class="ut-section-head">
+            <h2 class="ut-h2">Built for Kurdish Sorani subtitles</h2>
+            <p class="ut-lead">Every stage from raw audio normalization to right-to-left timestamp editing runs on the server's CPU.</p>
+          </div>
+
+          <div class="ut-grid-3">
+            <div class="ut-card ut-card-pad">
+              <div class="ut-icon-box">
+                <svg class="ut-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+              </div>
+              <h3 class="ut-h3">FFmpeg Chunked Processing</h3>
+              <p class="ut-muted">Normalizes MP3, WAV, M4A, AAC, FLAC, OGG, and MP4/MKV/MOV/WEBM video tracks cleanly and extracts audio with FFmpeg while keeping timestamps intact.</p>
+            </div>
+
+            <div class="ut-card ut-card-pad">
+              <div class="ut-icon-box">
+                <svg class="ut-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
+              </div>
+              <h3 class="ut-h3">faster-whisper English STT</h3>
+              <p class="ut-muted">The base model transcribes English on CPU with INT8 weights and voice activity detection.</p>
+            </div>
+
+            <div class="ut-card ut-card-pad">
+              <div class="ut-icon-box">
+                <svg class="ut-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              </div>
+              <h3 class="ut-h3">NLLB-200 Sorani Translation</h3>
+              <p class="ut-muted">Uses INT8 quantized NLLB-200 Distilled 600M targeting <span class="ut-mono" style="font-size:12px;">ckb_Arab</span> Arabic-script Kurdish Sorani.</p>
+            </div>
+
+            <div class="ut-card ut-card-pad">
+              <div class="ut-icon-box">
+                <svg class="ut-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+              </div>
+              <h3 class="ut-h3">Synchronized Timeline Editor</h3>
+              <p class="ut-muted">Edit English and RTL Sorani inline, fine-tune timestamps, split or merge lines, and replay individual segments.</p>
+            </div>
+
+            <div class="ut-card ut-card-pad">
+              <div class="ut-icon-box">
+                <svg class="ut-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </div>
+              <h3 class="ut-h3">Private project storage</h3>
+              <p class="ut-muted">Open your saved recording and subtitles from your account.</p>
+            </div>
+
+            <div class="ut-card ut-card-pad">
+              <div class="ut-icon-box">
+                <svg class="ut-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              </div>
+              <h3 class="ut-h3">UTF-8 RTL Exports</h3>
+              <p class="ut-muted">Export clean SRT, VTT, TXT, and JSON files with UTF-8 BOM and RTL isolation marks ready for Premiere or VLC.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works -->
+      <div id="home-how-it-works" class="ut-section ut-alt-band">
+        <div class="ut-container">
+          <div class="ut-section-head">
+            <h2 class="ut-h2">From recording to subtitles in four steps</h2>
+          </div>
+
+          <div class="ut-grid-4">
+            <div class="ut-card ut-card-pad">
+              <span class="ut-step-badge" aria-hidden="true"><svg class="ut-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M12 16V3m-5 5 5-5 5 5"/></svg></span>
+              <h3 class="ut-h3">1. Upload a recording</h3>
+              <p class="ut-muted">Drop MP3, WAV, M4A, AAC, FLAC, OGG, or video (MP4, MKV, MOV, WEBM) files into the uploader.</p>
+            </div>
+            <div class="ut-card ut-card-pad">
+              <span class="ut-step-badge is-blue" aria-hidden="true"><svg class="ut-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6m4-9v12m4-15v18m4-15v12m4-9v6"/></svg></span>
+              <h3 class="ut-h3">2. Prepare and transcribe</h3>
+              <p class="ut-muted">FFmpeg normalizes audio while faster-whisper creates timed English text.</p>
+            </div>
+            <div class="ut-card ut-card-pad">
+              <span class="ut-step-badge is-blue" aria-hidden="true"><svg class="ut-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 11h4m3 0h3M7 15h10"/></svg></span>
+              <h3 class="ut-h3">3. Translate to Sorani</h3>
+              <p class="ut-muted">NLLB-200 INT8 converts lines into natural <span class="sorani-rtl" style="font-weight:600;color:var(--text-main);">کوردی سۆرانی</span>.</p>
+            </div>
+            <div class="ut-card ut-card-pad">
+              <span class="ut-step-badge is-green" aria-hidden="true"><svg class="ut-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M12 3v13m-5-5 5 5 5-5"/></svg></span>
+              <h3 class="ut-h3">4. Review and export</h3>
+              <p class="ut-muted">Edit side by side, replay lines, preview video with live Sorani overlays, and download SRT, VTT, TXT, JSON, or burned-in MP4.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offline vs Cloud Comparison -->
+      <div class="ut-section">
+        <div class="ut-container-narrow">
+          <div class="ut-section-head" style="margin-bottom:32px;">
+            <h2 class="ut-h2">Why translate locally?</h2>
+            <p class="ut-lead">Keep private interviews, podcasts, and lectures completely under your control.</p>
+          </div>
+          <div class="ut-grid-2">
+            <div class="ut-card ut-card-pad" style="background:rgba(255,255,255,0.78);">
+              <h3 class="ut-h3" style="color:#64748B;">Typical Cloud Tools</h3>
+              <ul class="ut-check-list" style="color:var(--text-muted);">
+                <li><span style="color:#EF4444;font-weight:700;">&times;</span><span>Uploads private recordings to third-party servers</span></li>
+                <li><span style="color:#EF4444;font-weight:700;">&times;</span><span>Requires paid API keys and per-minute billing</span></li>
+                <li><span style="color:#EF4444;font-weight:700;">&times;</span><span>Often mixes Sorani with Kurmanji or Arabic</span></li>
+                <li><span style="color:#EF4444;font-weight:700;">&times;</span><span>Broken RTL cursor and Unicode subtitle exports</span></li>
+              </ul>
+            </div>
+
+            <div class="ut-card ut-card-pad" style="border-color:rgba(29,94,242,0.35);background:linear-gradient(135deg,#FFFFFF 0%,#F0F6FF 100%);">
+              <h3 class="ut-h3" style="color:var(--accent);">KurdSub Local Sorani Studio</h3>
+              <ul class="ut-check-list">
+                <li><span style="color:var(--emerald);font-weight:700;">&#10003;</span><span>Audio stays on your own server and is never sent to third-party AI services</span></li>
+                <li><span style="color:var(--emerald);font-weight:700;">&#10003;</span><span>Zero API keys required for faster-whisper &amp; NLLB-200</span></li>
+                <li><span style="color:var(--emerald);font-weight:700;">&#10003;</span><span>Targets <span class="ut-mono" style="font-size:12px;color:var(--accent);">ckb_Arab</span> Arabic-script Kurdish Sorani</span></li>
+                <li><span style="color:var(--emerald);font-weight:700;">&#10003;</span><span>UTF-8 BOM + RTL-isolated SRT, VTT, TXT &amp; JSON exports</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Free Trial & Pricing Section -->
+      <div id="home-pricing" class="ut-section ut-alt-band">
+        <div class="ut-container">
+          <div class="ut-section-head">
+            <h2 class="ut-h2">Plans and free trial</h2>
+            <p class="ut-lead">Try every Pro Studio preset free for 14 days — no credit card required. Run local models free forever.</p>
+
+            <div class="ut-billing-toggle" role="group" aria-label="Billing cycle">
+              <button type="button" id="billing-monthly-btn" class="ut-billing-btn is-active" onclick="setBillingCycle('monthly')">Monthly</button>
+              <button type="button" id="billing-yearly-btn" class="ut-billing-btn" onclick="setBillingCycle('yearly')">Yearly <span class="ut-save-tag">-20%</span></button>
+            </div>
+          </div>
+
+          <div id="pricing-trial-banner" class="ut-trial-banner ut-hidden">
+            <span id="pricing-trial-banner-text">Your 14-day Free Trial is active.</span>
+            <button type="button" class="ut-btn ut-btn-sm" style="background:var(--emerald);color:#fff;" onclick="navigateTo('upload')">Upload Audio Now</button>
+          </div>
+
+          <div class="ut-grid-3">
+            <!-- Plan 1: Local Free -->
+            <div class="ut-card ut-price-card is-plan-locked" data-plan-card="local" data-plan-locked="true">
+              <span class="ut-availability-badge" data-plan-badge="local">Unavailable</span>
+              <div>
+                <p class="ut-price-eyebrow">Local Open</p>
+                <div class="ut-price-row">
+                  <span class="ut-price-amt">$0</span>
+                  <span class="ut-price-sub">/ forever</span>
+                </div>
+                <p class="ut-muted">Run faster-whisper base &amp; NLLB-200 INT8 on CPU with zero fees.</p>
+                <ul class="ut-check-list">
+                  <li><span style="color:var(--accent);font-weight:700;">&#10003;</span><span>100% local CPU inference</span></li>
+                  <li><span style="color:var(--accent);font-weight:700;">&#10003;</span><span>Side-by-side EN &amp; Sorani RTL editor</span></li>
+                  <li><span style="color:var(--accent);font-weight:700;">&#10003;</span><span>UTF-8 SRT, VTT, TXT &amp; JSON export</span></li>
+                  <li><span style="color:var(--accent);font-weight:700;">&#10003;</span><span>Account-based saved projects</span></li>
+                </ul>
+              </div>
+              <button type="button" class="ut-btn ut-btn-outline ut-btn-rect ut-btn-full is-locked" style="margin-top:26px;" data-plan-cta="local" disabled aria-disabled="true">Currently unavailable</button>
+            </div>
+
+            <!-- Plan 2: Featured 14-Day Free Trial -->
+            <div class="ut-card-featured ut-price-card is-plan-locked" data-plan-card="trial" data-plan-locked="true">
+              <span class="ut-availability-badge" data-plan-badge="trial">Unavailable</span>
+              <div>
+                <div class="ut-price-card-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <p class="ut-price-eyebrow is-cyan">Pro Studio &bull; Trial</p>
+                  <span class="ut-badge-pill is-glass">14-Day Free Trial</span>
+                </div>
+                <div class="ut-price-row">
+                  <span id="price-pro-amount" class="ut-price-amt" style="color:#fff;">$12</span>
+                  <span class="ut-price-sub">/ month after trial</span>
+                </div>
+                <p style="font-size:13.5px;line-height:1.6;margin:0;color:rgba(219,234,254,0.86);">Full studio presets with bilingual SRT export, Sorani font controls, and saved projects.</p>
+                <ul class="ut-check-list" style="color:#EFF6FF;">
+                  <li><span style="color:#67E8F9;font-weight:700;">&#10003;</span><span>Everything in Local Open</span></li>
+                  <li><span style="color:#67E8F9;font-weight:700;">&#10003;</span><span>5 full trial recordings included right away</span></li>
+                  <li><span style="color:#67E8F9;font-weight:700;">&#10003;</span><span>Bilingual SRT &amp; custom Sorani font controls</span></li>
+                  <li><span style="color:#67E8F9;font-weight:700;">&#10003;</span><span>SRT, VTT, TXT &amp; JSON export presets</span></li>
+                  <li><span style="color:#67E8F9;font-weight:700;">&#10003;</span><span>No credit card needed to start</span></li>
+                </ul>
+              </div>
+              <button type="button" id="start-trial-btn" class="ut-btn ut-btn-white ut-btn-rect ut-btn-full is-locked" style="margin-top:26px;" data-plan-cta="trial" disabled aria-disabled="true">Currently unavailable</button>
+            </div>
+
+            <!-- Plan 3: Team -->
+            <div class="ut-card ut-price-card is-plan-locked" data-plan-card="team" data-plan-locked="true">
+              <span class="ut-availability-badge" data-plan-badge="team">Unavailable</span>
+              <div>
+                <p class="ut-price-eyebrow">Team / Media House</p>
+                <div class="ut-price-row">
+                  <span id="price-team-amount" class="ut-price-amt">$39</span>
+                  <span class="ut-price-sub">/ month</span>
+                </div>
+                <p class="ut-muted">Built for podcasts, newsrooms, and translation teams sharing Kurdish glossaries.</p>
+                <ul class="ut-check-list">
+                  <li><span style="color:var(--accent);font-weight:700;">&#10003;</span><span>Self-hosted Node.js and local CPU worker</span></li>
+                  <li><span style="color:var(--accent);font-weight:700;">&#10003;</span><span>Custom technical terms &amp; name glossary</span></li>
+                  <li><span style="color:var(--accent);font-weight:700;">&#10003;</span><span>Single-job FIFO queue for long MP4 files</span></li>
+                  <li><span style="color:var(--accent);font-weight:700;">&#10003;</span><span>Account-scoped saved projects &amp; media</span></li>
+                </ul>
+              </div>
+              <button type="button" class="ut-btn ut-btn-dark ut-btn-rect ut-btn-full is-locked" style="margin-top:26px;" data-plan-cta="team" disabled aria-disabled="true">Currently unavailable</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ Section -->
+      <div id="home-faq" class="ut-section">
+        <div class="ut-container">
+          <div class="ut-section-head" style="margin-bottom:34px;">
+            <h2 class="ut-h2">Frequently asked questions</h2>
+            <p class="ut-lead">Short, straight answers about local models, Sorani quality, and the Free Trial.</p>
+          </div>
+
+          <div class="ut-faq-list">
+            <details class="ut-faq" open>
+              <summary>
+                <span>How does the 14-day Free Trial work?</span>
+                <svg class="ut-faq-chevron ut-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p>Click <strong>Start 14-Day Free Trial</strong> to unlock all Pro Studio presets and bilingual export presets on your account — no credit card required. You can inspect your current plan, remaining days, and recordings used in <strong>Account &amp; Settings</strong>. Trial usage resets are handled by an administrator in the Admin Panel.</p>
+            </details>
+            <details class="ut-faq">
+              <summary>
+                <span>Which models does KurdSub use?</span>
+                <svg class="ut-faq-chevron ut-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p>English audio is transcribed by <strong>faster-whisper base</strong> on CPU with INT8 weights and voice activity detection, then translated to Arabic-script Sorani (<span class="ut-mono">ckb_Arab</span>) using <strong>NLLB-200 Distilled 600M INT8</strong>. The models are installed on the server and run fully offline once set up.</p>
+            </details>
+            <details class="ut-faq">
+              <summary>
+                <span>Does it need a GPU or cloud AI service?</span>
+                <svg class="ut-faq-chevron ut-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p>No. Quantized INT8 CPU models (<span class="ut-mono">faster-whisper base</span> and <span class="ut-mono">NLLB-200 INT8</span>) run on the server without a GPU or paid APIs.</p>
+            </details>
+            <details class="ut-faq">
+              <summary>
+                <span>Will Kurdish Sorani subtitles display properly in Premiere or VLC?</span>
+                <svg class="ut-faq-chevron ut-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </summary>
+              <p>Yes. All SRT, VTT, TXT, and JSON exports use UTF-8 encoding (with BOM for subtitle players) and RTL isolation characters so Kurdish Sorani letters connect accurately.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="ut-bottom-dark">
+        <canvas id="cta-wave-canvas" class="ut-cta-wave-bg" aria-hidden="true"></canvas>
+
+        <div class="ut-cta-band-full">
+          <h2 class="ut-hero-title">Subtitle your next recording</h2>
+          <p class="ut-hero-sub">Your 14-day Free Trial includes full Pro presets. Set up in two minutes and translate your next recording on your own server.</p>
+          <div class="ut-hero-cta">
+            <button type="button" class="ut-btn ut-btn-white" onclick="startFreeTrial('trial')">Start free</button>
+            <button type="button" class="ut-btn ut-btn-glass" onclick="goToHomeSection('home-how-it-works')">See how it works</button>
+          </div>
+        </div>
+
+        <footer class="ut-footer">
+          <div class="ut-container">
+            <div class="ut-footer-grid">
+              <div>
+                <button type="button" class="ut-brand" style="color:#FFFFFF;padding:0;margin-bottom:10px;" onclick="navigateTo('home')">
+                  <span class="ut-brand-icon" style="width:26px;height:26px;background:rgba(255,255,255,0.14);box-shadow:none;border:1px solid rgba(255,255,255,0.22);">
+                    <svg class="ut-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"></line><line x1="8" y1="6" x2="8" y2="18"></line><line x1="12" y1="3" x2="12" y2="21"></line><line x1="16" y1="7" x2="16" y2="17"></line><line x1="20" y1="10" x2="20" y2="14"></line></svg>
+                  </span>
+                  <span>kurdsub</span>
+                </button>
+                <p style="margin:0;max-width:250px;font-size:12.5px;line-height:1.6;color:rgba(191,219,254,0.72);">The quiet local AI translator for English audio to <span class="sorani-rtl" style="color:#FFFFFF;">کوردی سۆرانی</span> subtitles.</p>
+              </div>
+
+              <div>
+                <h4>Product</h4>
+                <ul>
+                  <li><button type="button" onclick="goToHomeSection('home-features')">Features</button></li>
+                  <li><button type="button" onclick="goToHomeSection('home-how-it-works')">How it works</button></li>
+                  <li><button type="button" onclick="goToHomeSection('home-pricing')">Pricing</button></li>
+                  <li><button type="button" onclick="openLegalModal('privacy')">Security &amp; Privacy</button></li>
+                  <li><button type="button" onclick="navigateTo('upload')">Upload Audio or Video</button></li>
+                </ul>
+              </div>
+
+              <div>
+                <h4>Studio</h4>
+                <ul>
+                  <li><button type="button" onclick="navigateTo('workspace')">Workspace Editor</button></li>
+                  <li><button type="button" onclick="navigateTo('projects')">Saved Projects</button></li>
+                  <li><button type="button" onclick="navigateTo('settings')">Account &amp; Settings</button></li>
+                  <li><button type="button" onclick="goToHomeSection('home-faq')">FAQ</button></li>
+                </ul>
+              </div>
+
+              <div>
+                <h4>Pipeline</h4>
+                <ul>
+                  <li>FFmpeg Normalization</li>
+                  <li>faster-whisper (EN STT)</li>
+                  <li>NLLB-200 600M INT8</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="ut-footer-bottom">
+              <span>&copy; 2026 KurdSub. All rights reserved.</span>
+              <div style="display:flex;gap:18px;">
+                <button type="button" onclick="openLegalModal('privacy')">Privacy</button>
+                <button type="button" onclick="openLegalModal('terms')">Terms</button>
+              </div>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: AUDIO UPLOAD ================= -->
+    <section id="view-upload" class="ut-view">
+      <div class="ut-container-narrow ut-view-pad">
+        <div class="ut-view-header">
+          <h2 class="ut-view-title">Upload English Audio or Video</h2>
+          <p class="ut-view-sub" style="max-width:590px;">Drop an audio or video file to create timed Kurdish Sorani subtitles, then review and export your project.</p>
+        </div>
+
+        <div class="ut-strip">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:500;">
+            <span id="upload-trial-dot" style="width:8px;height:8px;border-radius:999px;background:var(--accent);"></span>
+            <span id="upload-trial-text">Local Open &bull; Start your 14-day Free Trial anytime for Pro presets.</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button type="button" style="color:var(--accent);font-weight:600;padding:0;" onclick="goToHomeSection('home-pricing')">View Plans</button>
+            <button type="button" style="color:var(--text-muted);font-weight:600;padding:0;" onclick="navigateTo('settings')">Settings</button>
+          </div>
+        </div>
+
+        <div id="drop-zone" class="ut-dropzone" role="button" tabindex="0" aria-label="Upload audio or video file drop zone">
+          <input id="audio-file-input" type="file" accept=".mp3,.wav,.m4a,.aac,.flac,.ogg,.mp4,.mkv,.mov,.webm,audio/*,video/*" class="ut-sr-only" />
+          <div id="drop-idle-content" class="ut-drop-idle">
+            <div class="ut-drop-icon">
+              <svg class="ut-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </div>
+            <h3 style="margin:0;font-size:19px;font-weight:600;">Drop your audio or video file here, or click to browse</h3>
+            <p id="dropzone-privacy-note" class="ut-muted" style="margin-top:6px;">Uploads are processed by your local CPU worker. Max file size: 500 MB.</p>
+            <div style="margin-top:20px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+              <button type="button" class="ut-btn ut-btn-primary ut-btn-sm" onclick="event.stopPropagation(); document.getElementById('audio-file-input').click();">Choose Audio or Video File</button>
+            </div>
+            <div class="ut-format-chips">
+              <span class="ut-format-chip">MP3</span>
+              <span class="ut-format-chip">WAV</span>
+              <span class="ut-format-chip">M4A</span>
+              <span class="ut-format-chip">AAC</span>
+              <span class="ut-format-chip">FLAC</span>
+              <span class="ut-format-chip">OGG</span>
+              <span class="ut-format-chip">MP4</span>
+              <span class="ut-format-chip">MKV</span>
+              <span class="ut-format-chip">MOV</span>
+              <span class="ut-format-chip">WEBM</span>
+            </div>
+          </div>
+          <div id="drop-processing-overlay" class="ut-drop-overlay ut-hidden" aria-hidden="true">
+            <canvas id="drop-wave-canvas" class="ut-drop-wave-canvas" aria-hidden="true"></canvas>
+            <div id="drop-processing" class="ut-drop-processing" role="status" aria-live="polite" aria-atomic="true">
+              <div id="drop-progress-pct" class="ut-drop-progress-pct" dir="ltr">0%</div>
+              <div id="drop-progress-stage" class="ut-drop-progress-stage">Processing...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: TRANSCRIPTION & TRANSLATION WORKSPACE ================= -->
+    <section id="view-workspace" class="ut-view">
+      <div class="ut-container ut-view-pad">
+        <div id="workspace-empty" class="ut-card ut-card-pad">
+          <h2>No recording open</h2>
+          <p>Upload an English audio or video file, or open a saved project, to edit subtitles.</p>
+          <button type="button" class="ut-btn ut-btn-primary" onclick="navigateTo('upload')">Upload Audio or Video</button>
+        </div>
+        <div id="workspace-editor" hidden>
+        <div class="ut-card ut-workspace-top">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+              <input id="ws-project-title" type="text" class="ut-title-input" value="" aria-label="Project title" oninput="updateCurrentProjectTitle(this.value)" />
+              <span id="ws-audio-badge" class="ut-badge-pill"></span>
+            </div>
+            <span id="ws-model-summary" style="font-size:12px;color:var(--text-muted);">faster-whisper base &bull; NLLB-200 600M INT8 (ckb_Arab)</span>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" onclick="saveCurrentProject()">Save Project</button>
+            <div class="ut-export-wrap">
+              <button type="button" id="export-btn" class="ut-btn ut-btn-primary ut-btn-sm" onclick="toggleExportMenu()">
+                <span>Export</span>
+                <svg class="ut-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div id="export-menu" class="ut-export-menu ut-hidden">
+                <button type="button" class="ut-menu-item" onclick="exportSubtitles('srt', false)"><span><strong>.SRT</strong> — SubRip (UTF-8 RTL)</span></button>
+                <button type="button" class="ut-menu-item" onclick="exportSubtitles('vtt', false)"><span><strong>.VTT</strong> — WebVTT Player</span></button>
+                <button type="button" class="ut-menu-item" onclick="exportSubtitles('txt', false)"><span><strong>.TXT</strong> — Bilingual Script</span></button>
+                <button type="button" class="ut-menu-item" onclick="exportSubtitles('json', false)"><span><strong>.JSON</strong> — Timed Segments</span></button>
+                <button type="button" id="export-mp4-btn" class="ut-menu-item ut-hidden" onclick="exportVideo()"><span><strong>.MP4</strong> — Video with Kurdish Subtitles (Hardcoded / Burned-in)</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ut-card ut-player">
+          <div id="video-stage" class="ut-video-stage ut-hidden">
+            <video id="real-video-el" playsinline preload="metadata"></video>
+            <div id="video-caption-plane" aria-hidden="true"><div id="video-caption" hidden></div></div>
+            <div class="ut-video-overlay" aria-live="off">
+              <p id="video-sub-ckb" class="sorani-rtl ut-video-sub-ckb" dir="rtl"></p>
+              <p id="video-sub-en" class="ut-video-sub-en ut-hidden"></p>
+            </div>
+          </div>
+          <audio id="real-audio-el" preload="metadata" class="ut-hidden"></audio>
+          <div class="ut-player-controls">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="button" class="ut-skip-btn" onclick="seekRelative(-5)" aria-label="Back 5 seconds">
+                <svg class="ut-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="11 17 6 12 11 7"></polyline><polyline points="18 17 13 12 18 7"></polyline></svg>
+              </button>
+              <button type="button" id="play-pause-btn" class="ut-play-btn" onclick="togglePlayback()" aria-label="Play or pause">
+                <svg id="play-icon" class="ut-svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              </button>
+              <button type="button" class="ut-skip-btn" onclick="seekRelative(5)" aria-label="Forward 5 seconds">
+                <svg class="ut-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="13 17 18 12 13 7"></polyline><polyline points="6 17 11 12 6 7"></polyline></svg>
+              </button>
+              <div style="margin-left:6px;">
+                <span id="player-current-time" class="ut-mono" style="font-size:15px;font-weight:700;">00:00</span>
+                <span style="color:rgba(191,219,254,0.65);font-size:13px;"> / </span>
+                <span id="player-total-time" class="ut-mono" style="font-size:13px;color:rgba(219,234,254,0.85);">00:00</span>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;">
+              <label for="playback-speed" style="font-size:11.5px;color:#BFDBFE;">Speed</label>
+              <select id="playback-speed" class="ut-speed-select" onchange="setPlaybackRate(this.value)">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2.0x</option>
+              </select>
+              <label id="video-english-toggle-wrap" class="ut-video-en-toggle ut-hidden" title="Show the English line under Sorani in the video preview">
+                <input id="video-english-toggle" type="checkbox" onchange="toggleVideoEnglish(this.checked)" />
+                <span>English</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="scrubber-bars" class="ut-scrubber" role="slider" aria-label="Audio timeline scrubber" tabindex="0"></div>
+
+          <div id="live-sub-block" class="ut-live-sub">
+            <p id="live-sub-ckb" class="sorani-rtl ut-live-sub-ckb" style="text-align:center;"></p>
+            <p id="live-sub-en" class="ut-live-sub-en"></p>
+          </div>
+        </div>
+
+        <details id="subtitle-style-panel" class="ut-card ut-card-pad ut-hidden">
+          <summary>Subtitle style and effects</summary>
+          <p class="ut-muted">Drag the subtitle on the video, or enter X and Y coordinates. Save the project to keep your design.</p>
+          <div class="ut-subtitle-presets">
+            <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" data-subtitle-y="12">Top</button>
+            <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" data-subtitle-y="50">Center</button>
+            <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" data-subtitle-y="88">Bottom</button>
+            <button type="button" class="ut-btn ut-btn-soft ut-btn-sm" data-subtitle-reset>Reset style</button>
+          </div>
+          <div id="subtitle-style-fields"></div>
+        </details>
+
+        <div class="ut-editor-toolbar">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <input id="segment-search" type="search" class="ut-input" style="width:240px;" placeholder="Filter English or Sorani..." oninput="renderSegments()" />
+            <span id="segment-count-badge" class="ut-badge-pill">0 segments</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button type="button" id="refine-all-btn" class="ut-btn ut-btn-soft ut-btn-sm ut-hidden" onclick="refineAllSubtitles()" disabled>Refine All Subtitles</button>
+            <button type="button" id="refine-undo-btn" class="ut-btn ut-btn-outline ut-btn-sm ut-hidden" onclick="undoRefinedSubtitles()">Undo refinement</button>
+            <button type="button" class="ut-btn ut-btn-soft ut-btn-sm" onclick="addNewSegment()">+ Add Segment</button>
+            <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" onclick="navigateTo('upload')">Upload New Audio or Video</button>
+          </div>
+        </div>
+
+        <div id="refine-all-progress" class="ut-refine-progress ut-hidden" role="status" aria-live="polite">
+          <div class="ut-refine-progress-head">
+            <span id="refine-all-progress-label">Refining subtitles…</span>
+            <span id="refine-all-progress-count" class="ut-mono">0 / 0</span>
+          </div>
+          <div class="ut-progress-track" role="progressbar" aria-label="Refine all progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="refine-all-progress-bar" class="ut-progress-fill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div id="segments-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 4: SAVED PROJECTS ================= -->
+    <section id="view-projects" class="ut-view">
+      <div class="ut-container ut-view-pad">
+        <div class="ut-view-header">
+          <div>
+            <h2 class="ut-view-title">Saved Projects</h2>
+            <p class="ut-view-sub">Projects are saved to your KurdSub account.</p>
+          </div>
+          <button type="button" class="ut-btn ut-btn-primary ut-btn-sm" onclick="navigateTo('upload')">+ New Translation</button>
+        </div>
+
+        <div style="margin-bottom:18px;max-width:340px;">
+          <input id="projects-search" type="search" class="ut-input" placeholder="Search saved projects..." oninput="renderProjects()" />
+        </div>
+
+        <div id="projects-grid" class="ut-grid-3"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 5: ACCOUNT & SETTINGS ================= -->
+    <section id="view-settings" class="ut-view">
+      <div class="ut-container-narrow ut-view-pad" style="display:flex;flex-direction:column;gap:20px;">
+        <div>
+          <h2 class="ut-view-title">Account &amp; Settings</h2>
+          <p class="ut-view-sub">Manage your profile, Free Trial, and subtitle display preferences. AI models, API endpoints, and system controls are managed by administrators.</p>
+        </div>
+
+        <!-- Profile & Account -->
+        <div class="ut-card ut-card-pad">
+          <h3 class="ut-h3" style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-soft);">Profile &amp; Account</h3>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+            <span id="account-avatar" class="ut-avatar" style="width:54px;height:54px;font-size:20px;">U</span>
+            <div>
+              <p style="margin:0;font-size:14px;font-weight:600;">Avatar initial</p>
+              <p class="ut-muted" style="font-size:12px;">Generated from your full name and shown in the navigation bar.</p>
+            </div>
+          </div>
+          <div class="ut-grid-2">
+            <div>
+              <label for="account-username" class="ut-field-label">Username</label>
+              <input id="account-username" type="text" class="ut-input" readonly placeholder="username" />
+              <p class="ut-field-hint">Usernames are permanent and can be used to log in.</p>
+            </div>
+            <div>
+              <label for="account-name" class="ut-field-label">Full Name</label>
+              <input id="account-name" type="text" class="ut-input" maxlength="80" placeholder="e.g. Karwan Ali" autocomplete="name" oninput="updateAccountAvatar(this.value)" />
+            </div>
+            <div>
+              <label for="account-email" class="ut-field-label">Email Address</label>
+              <input id="account-email" type="email" class="ut-input" maxlength="254" placeholder="you@example.com" autocomplete="email" />
+            </div>
+          </div>
+          <p class="ut-muted" style="margin-top:10px;font-size:11.5px;">Your account is synced with the KurdSub server. Subtitle preferences stay on this device.</p>
+          <div style="margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" onclick="openPasswordModal()">Change Password</button>
+              <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" onclick="logoutUser()">Sign out</button>
+            </div>
+            <button type="button" class="ut-btn ut-btn-primary ut-btn-sm" onclick="saveProfile()">Save profile</button>
+          </div>
+          <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <p style="margin:0;font-size:14px;font-weight:600;color:var(--danger);">Clear Device Data</p>
+              <p class="ut-muted" style="font-size:12px;">Sign out and clear local preferences on this device. Your saved projects remain in your account.</p>
+            </div>
+            <button type="button" class="ut-btn ut-btn-danger ut-btn-sm" onclick="deleteAccount()">Clear Device Data</button>
+          </div>
+        </div>
+
+        <!-- Plan & Free Trial -->
+        <div class="ut-card ut-card-pad" style="background:linear-gradient(135deg,#FFFFFF 0%,#F2F7FF 100%);border-color:#B8D0F7;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;">
+            <div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                <h3 class="ut-h3" style="margin:0;">Plan &amp; Free Trial Status</h3>
+                <span id="settings-plan-badge" class="ut-badge-pill">Current plan: Local Open</span>
+              </div>
+              <p id="settings-plan-desc" class="ut-muted" style="margin-top:4px;">Start your 14-day Free Trial to unlock Pro Studio presets with zero credit card.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" id="settings-trial-action-btn" class="ut-btn ut-btn-primary ut-btn-sm is-locked" disabled aria-disabled="true">Currently unavailable</button>
+              <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" onclick="goToHomeSection('home-pricing')">Upgrade / Compare Plans</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px;">
+            <span style="color:var(--text-muted);">Trial usage</span>
+            <span id="settings-trial-usage" class="ut-mono">0 / 5 recordings used</span>
+          </div>
+          <div class="ut-progress-track">
+            <div id="settings-trial-bar" class="ut-progress-fill" style="width:40%;"></div>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">
+            <span id="settings-trial-days">14-day Free Trial available</span>
+          </div>
+        </div>
+
+        <!-- Subtitle & RTL Display Preferences -->
+        <div class="ut-card ut-card-pad">
+          <h3 class="ut-h3" style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-soft);">Subtitle &amp; RTL Display Preferences</h3>
+          <div class="ut-grid-2">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <label for="setting-sorani-size" class="ut-field-label" style="margin:0;">Sorani Editor Font Size</label>
+                <span id="setting-sorani-size-val" class="ut-mono" style="font-size:12px;font-weight:700;color:var(--accent);">15px</span>
+              </div>
+              <input id="setting-sorani-size" type="range" min="13" max="22" step="1" value="15" style="width:100%;accent-color:var(--accent);" oninput="updateSoraniPreviewSize(this.value)" />
+              <p id="setting-sorani-sample" class="sorani-rtl" style="margin:6px 0 0;font-size:15px;color:var(--text-muted);">نموونەی فۆنتی کوردی سۆرانی بۆ ژێرنووسەکان</p>
+            </div>
+            <div>
+              <label for="setting-default-export" class="ut-field-label">Default Export Format</label>
+              <select id="setting-default-export" class="ut-select">
+                <option value="srt">SRT Subtitles (.srt — UTF-8 RTL)</option>
+                <option value="vtt">WebVTT (.vtt — Web Players)</option>
+                <option value="txt">Plain Text Script (.txt)</option>
+                <option value="json">Structured JSON (.json)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div class="ut-setting-row">
+              <div>
+                <p style="margin:0;font-size:14px;font-weight:600;">Bilingual Video Preview (Sorani + English)</p>
+                <p class="ut-muted">Show the English transcript underneath the live Kurdish Sorani subtitle while previewing a video.</p>
+              </div>
+              <label class="ut-switch"><input id="setting-video-english" type="checkbox" onchange="toggleVideoEnglish(this.checked)" /><span class="ut-slider"></span></label>
+            </div>
+            <div class="ut-setting-row">
+              <div>
+                <p style="margin:0;font-size:14px;font-weight:600;">Bilingual SRT Export (Sorani + English)</p>
+                <p class="ut-muted">Include the English text underneath each Sorani subtitle in exported SRT files.</p>
+              </div>
+              <label class="ut-switch"><input id="setting-bilingual-srt" type="checkbox" /><span class="ut-slider"></span></label>
+            </div>
+            <div class="ut-setting-row">
+              <div>
+                <p style="margin:0;font-size:14px;font-weight:600;">Auto-Pause Audio While Editing</p>
+                <p class="ut-muted">Pause playback automatically when you click inside an English or Sorani textarea.</p>
+              </div>
+              <label class="ut-switch"><input id="setting-autopause" type="checkbox" /><span class="ut-slider"></span></label>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;display:flex;justify-content:flex-end;">
+            <button type="button" class="ut-btn ut-btn-dark ut-btn-sm" onclick="savePreferences()">Save Preferences</button>
+          </div>
+        </div>
+
+        <div class="ut-card ut-card-pad">
+          <h3 class="ut-h3">Translation glossary</h3>
+          <label class="ut-field-label" for="translation-glossary">One entry per line: English = Kurdish Sorani</label>
+          <textarea id="translation-glossary" class="ut-textarea" rows="5" dir="auto" maxlength="65000"></textarea>
+          <p class="ut-muted">Your entries override matching admin terms on new uploads.</p>
+          <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" onclick="saveTranslationGlossary()">Save glossary</button>
+        </div>
+
+        <!-- Privacy & Local Data -->
+        <div class="ut-card ut-card-pad">
+          <h3 class="ut-h3" style="margin-bottom:6px;">Privacy &amp; Local Data</h3>
+          <p class="ut-muted" style="margin-bottom:14px;">KurdSub is self-hosted. Projects are saved to your account on this server. Subtitle preferences stay in this browser.</p>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <span id="settings-projects-count" class="ut-badge-pill">0 saved projects</span>
+            <button type="button" class="ut-btn ut-btn-danger ut-btn-sm" onclick="clearSavedProjects()">Clear saved projects</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= LOGIN / SIGN UP MODAL ================= -->
+  <div id="auth-modal" class="ut-backdrop ut-hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="ut-modal">
+      <button type="button" class="ut-modal-close" onclick="closeAuthModal()" aria-label="Close modal">
+        <svg class="ut-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+
+      <h3 id="auth-modal-title" style="margin:0;font-size:21px;font-weight:700;">Log in to KurdSub</h3>
+      <p id="auth-modal-sub" class="ut-muted" style="margin-top:4px;">Use your username or email and password to access your studio.</p>
+
+      <div class="ut-tab-group" style="width:100%;margin-top:18px;">
+        <button type="button" id="auth-tab-login" class="ut-tab-btn is-active" style="flex:1;" onclick="setAuthMode('login')">Log in</button>
+        <button type="button" id="auth-tab-signup" class="ut-tab-btn" style="flex:1;" onclick="setAuthMode('signup')">Create account</button>
+      </div>
+
+      <form id="auth-form" style="margin-top:18px;display:flex;flex-direction:column;gap:13px;" novalidate onsubmit="submitAuthForm(event)">
+        <div id="auth-login-identifier-wrap">
+          <label for="auth-identifier" class="ut-field-label">Username or Email</label>
+          <input id="auth-identifier" type="text" class="ut-input" placeholder="karwan_ali or you@example.com" autocomplete="username" autocapitalize="none" spellcheck="false" />
+        </div>
+        <div id="auth-username-wrap" class="ut-hidden">
+          <label for="auth-username" class="ut-field-label">Username</label>
+          <input id="auth-username" type="text" class="ut-input" placeholder="e.g. karwan_ali" minlength="3" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" />
+          <p class="ut-field-hint">3–24 chars, letters, numbers, or _</p>
+        </div>
+        <div id="auth-name-wrap" class="ut-hidden">
+          <label for="auth-name" class="ut-field-label">Full Name</label>
+          <input id="auth-name" type="text" class="ut-input" maxlength="80" placeholder="e.g. Karwan Ali" autocomplete="name" />
+        </div>
+        <div id="auth-email-wrap" class="ut-hidden">
+          <label for="auth-email" class="ut-field-label">Email Address</label>
+          <input id="auth-email" type="email" class="ut-input" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div>
+          <label for="auth-password" class="ut-field-label">Password</label>
+          <div style="position:relative;">
+            <input id="auth-password" type="password" class="ut-input" minlength="8" placeholder="At least 8 characters" style="padding-right:62px;" autocomplete="current-password" />
+            <button type="button" id="toggle-pw-btn" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11.5px;font-weight:600;color:var(--accent);" onclick="togglePasswordVisibility()">Show</button>
+          </div>
+          <p id="auth-password-hint" class="ut-field-hint ut-hidden">At least 8 characters.</p>
+        </div>
+        <div id="auth-form-error" class="ut-form-error ut-hidden" role="alert" aria-live="assertive"></div>
+        <button type="submit" id="auth-submit-btn" class="ut-btn ut-btn-primary ut-btn-rect ut-btn-full" style="margin-top:4px;">Log in</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= CHANGE PASSWORD MODAL ================= -->
+  <div id="password-modal" class="ut-backdrop ut-hidden" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+    <div class="ut-modal">
+      <button type="button" class="ut-modal-close" onclick="closePasswordModal()" aria-label="Close modal">
+        <svg class="ut-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <h3 id="password-modal-title" style="margin:0;font-size:20px;font-weight:700;">Change password</h3>
+      <p id="password-modal-note" class="ut-muted" style="margin-top:6px;"></p>
+      <form id="password-form" style="margin-top:18px;display:flex;flex-direction:column;gap:13px;" onsubmit="submitPasswordChange(event)">
+        <div>
+          <label for="password-current" class="ut-field-label">Current password</label>
+          <input id="password-current" type="password" class="ut-input" autocomplete="current-password" placeholder="••••••••" required />
+        </div>
+        <div>
+          <label for="password-new" class="ut-field-label">New password</label>
+          <input id="password-new" type="password" class="ut-input" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required />
+        </div>
+        <div>
+          <label for="password-confirm" class="ut-field-label">Confirm new password</label>
+          <input id="password-confirm" type="password" class="ut-input" autocomplete="new-password" minlength="8" placeholder="Repeat new password" required />
+        </div>
+        <button type="submit" id="password-submit-btn" class="ut-btn ut-btn-primary ut-btn-rect ut-btn-full" style="margin-top:4px;">Update password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= CUSTOM CONFIRM MODAL (NO alert()/confirm()) ================= -->
+  <div id="confirm-modal" class="ut-backdrop ut-hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="ut-modal" style="max-width:390px;">
+      <h3 id="confirm-title" style="margin:0;font-size:18px;font-weight:700;">Confirm Action</h3>
+      <p id="confirm-message" class="ut-muted" style="margin-top:8px;">Are you sure?</p>
+      <div style="margin-top:20px;display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" onclick="closeConfirmModal()">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="ut-btn ut-btn-danger ut-btn-sm" onclick="executeConfirmCallback()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PRIVACY & TERMS MODAL ================= -->
+  <div id="legal-modal" class="ut-backdrop ut-hidden" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="ut-modal ut-modal-lg">
+      <button type="button" class="ut-modal-close" onclick="closeLegalModal()" aria-label="Close modal">
+        <svg class="ut-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+
+      <h3 id="legal-modal-title" style="margin:0;font-size:21px;font-weight:700;">Privacy Policy</h3>
+      <p class="ut-legal-updated">Last updated: December 2026</p>
+
+      <div id="legal-privacy" class="ut-legal-body">
+        <h4>Recordings and subtitles</h4>
+        <p>Uploads go to this KurdSub server. Its local CPU worker transcribes and translates them without sending audio or text to an external AI service. The server keeps the original recording for playback and deletes the temporary normalized audio.</p>
+        <h4>Storage and controls</h4>
+        <p>Projects and account information are stored on this server. You can delete a project in Saved Projects. Deleting a job in the Admin Panel also removes its original recording. Subtitle preferences stay in your browser.</p>
+
+        <h4>Contact</h4>
+        <p>For privacy questions, contact the site operator through the contact details published on this website.</p>
+      </div>
+
+      <div id="legal-terms" class="ut-legal-body ut-hidden">
+        <h4>Acceptance of terms</h4>
+        <p>By using KurdSub you agree to these Terms of Service. If you do not agree, please do not use the application.</p>
+
+        <h4>The service</h4>
+        <p>KurdSub is a subtitling workspace that helps convert English audio into timed Kurdish Sorani (<span class="ut-mono">ckb_Arab</span>) subtitle files. Processing runs on the CPU of the host running KurdSub.</p>
+
+        <h4>User responsibilities</h4>
+        <ul>
+          <li>Only upload audio or video recordings that you own or have permission to process.</li>
+          <li>You are responsible for reviewing and correcting transcriptions and translations before publishing them.</li>
+          <li>You must not use the service to create unlawful, harmful, or infringing content.</li>
+        </ul>
+
+        <h4>Trials, plans, and availability</h4>
+        <p>Account plans and availability are managed on this server. We aim to keep the service available and accurate but provide it "as is" without warranties of uninterrupted availability or error-free translation quality.</p>
+
+        <h4>Intellectual property</h4>
+        <p>You keep all rights to the recordings and subtitle text you create. KurdSub retains ownership of the application interface, branding, and underlying code.</p>
+
+        <h4>Limitation of liability</h4>
+        <p>To the fullest extent permitted by applicable law, KurdSub and its operator are not liable for indirect or consequential damages, including lost recordings, lost subtitles, or publication delays arising from use of the service.</p>
+
+        <h4>Changes and contact</h4>
+        <p>These terms may be updated as the product evolves; the "Last updated" date will reflect changes. For questions, contact the site operator through the contact details published on this website.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toast-container" class="ut-toasts" aria-live="polite"></div>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/subtitle-editor.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/i18n-ckb.js"></script>
+  <script src="js/test-motion.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Runtime admin data (JSON store, logs, sessions)
+data/
+
+# Python worker runtime / models / caches
+worker_data/
+models/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+
+# Local scratch / tool artifacts
+$null
+tmp_mm_part2.txt
+tmp_patch_mm.py
+.commandcode/
+.hallmark/

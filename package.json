@@ -1,0 +1,18 @@
+{
+  "name": "undertone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KurdSub — English audio to Iraqi Kurdish Sorani (ckb_Arab) subtitle translator and studio",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs .",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs && node scripts/serve.mjs dist",
+    "start": "node scripts/start-all.mjs",
+    "start:web": "node scripts/serve.mjs dist",
+    "create-admin": "node scripts/create-admin.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
