@@ -11,7 +11,7 @@ const ROUTES = {
   '/admin': { path: '/admin', key: 'dashboard', title: 'Dashboard', crumb: 'Dashboard', view: renderDashboard },
   '/admin/users': { path: '/admin/users', key: 'users', title: 'Users & Free Trials', crumb: 'Users & Trials', view: renderUsers },
   '/admin/jobs': { path: '/admin/jobs', key: 'jobs', title: 'Jobs & Worker Queue', crumb: 'Jobs & Queue', view: renderJobs },
-  '/admin/settings': { path: '/admin/settings', key: 'settings', title: 'AI Models & System Settings', crumb: 'AI Models & Settings', view: renderSettings },
+  '/admin/settings': { path: '/admin/settings', key: 'settings', title: 'Models and settings', crumb: 'Models and settings', view: renderSettings },
   '/admin/glossary': { path: '/admin/glossary', key: 'glossary', title: 'Kurdish Sorani Glossary & QC', crumb: 'Glossary & QC', view: renderGlossary },
   '/admin/logs': { path: '/admin/logs', key: 'logs', title: 'Security & Error Logs', crumb: 'Security & Logs', view: renderLogs },
 };

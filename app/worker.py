@@ -183,6 +183,8 @@ def process_job(job: Dict[str, Any]) -> None:
         status="processing",
         progress=2,
         stage="normalizing",
+        whisper_model=Path(registry.whisper.display_name).name,
+        translation_model=registry.translation.ct2_dir.name if registry.translation.ct2 else registry.translation.hf_model_id,
         started_at=utc_now(),
         error=None,
     )
@@ -190,7 +192,7 @@ def process_job(job: Dict[str, Any]) -> None:
 
     def set_progress(value: float, stage: str, message: Optional[str] = None) -> None:
         _ensure_not_cancelled(job_id)
-        percent = max(0, min(100, int(round(value))))
+        percent = max(last_progress["value"], min(99, int(round(value))))
         if percent == last_progress["value"] and message is None:
             return
         store.update(job_id, progress=percent, stage=stage)
@@ -219,7 +221,7 @@ def process_job(job: Dict[str, Any]) -> None:
         normalized_path = normalize_audio_with_ffmpeg(input_path, work_dir / "normalized.wav")
 
         _ensure_not_cancelled(job_id)
-        set_progress(18, "transcribing", "Running faster-whisper English STT on CPU (VAD enabled).")
+        set_progress(18, "transcribing", "Transcribing English and aligning words on CPU.")
         transcript = transcribe_english_whisper(
             normalized_path,
             registry.whisper,

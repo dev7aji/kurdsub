@@ -297,7 +297,7 @@ export async function render(container, ctx) {
     <div class="admin-view-head">
       <div>
         <h2 class="admin-view-title">Users &amp; Free Trials</h2>
-        <p class="admin-view-sub">Search and filter accounts, extend or reset 14-day Free Trials, change plans, reset trial usage counters, and suspend or reactivate access.</p>
+        <p class="admin-view-sub">Find an account to change its plan, trial or sign-in access.</p>
       </div>
       <div class="admin-view-actions" id="users-summary" aria-live="polite"></div>
     </div>

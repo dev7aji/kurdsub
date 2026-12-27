@@ -94,7 +94,7 @@ function renderModelRow(model) {
         ${!downloaded && !downloading ? `<button type="button" class="admin-btn admin-btn-primary admin-btn-xs" data-model-action="download" data-model-id="${escapeHtml(model.id)}">${icon('download', 13)} Download</button>` : ''}
         ${err && !downloading ? `<button type="button" class="admin-btn admin-btn-outline admin-btn-xs" data-model-action="download" data-model-id="${escapeHtml(model.id)}">${icon('retry', 13)} Retry</button>` : ''}
         ${downloaded && !loaded && !downloading ? `<button type="button" class="admin-btn admin-btn-soft admin-btn-xs" data-model-action="load" data-model-id="${escapeHtml(model.id)}">${icon('cpu', 13)} Load</button>` : ''}
-        ${loaded && !downloading ? `<button type="button" class="admin-btn admin-btn-outline admin-btn-xs" data-model-action="unload" data-model-id="${escapeHtml(model.id)}">${icon('power', 13)} Unload RAM</button>` : ''}
+        ${loaded && !downloading ? `<button type="button" class="admin-btn admin-btn-outline admin-btn-xs" data-model-action="unload" data-model-id="${escapeHtml(model.id)}">${icon('power', 13)} Unload</button>` : ''}
         ${downloaded && !downloading ? `<button type="button" class="admin-btn admin-btn-danger admin-btn-xs" data-model-action="delete" data-model-id="${escapeHtml(model.id)}">${icon('trash', 13)} Delete</button>` : ''}
         ${downloading ? `<span class="admin-model-downloading-hint"><span class="admin-spinner" aria-hidden="true"></span> Downloading...</span>` : ''}
       </div>
@@ -264,7 +264,7 @@ function renderModelManagerCard(modelsPayload, canManage) {
       <div class="admin-card-head">
         <div>
           <h3 class="admin-card-title" id="set-models-title">Local Model Cache &amp; Memory</h3>
-          <p class="admin-card-sub">Install, load, unload, or delete local CPU-only AI models. Actions are proxied to the private worker and recorded in the audit log.</p>
+          <p class="admin-card-sub">Model changes are recorded in the audit log.</p>
         </div>
         <div class="admin-view-actions">
           <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" id="models-refresh-btn">${icon('retry', 14)} Refresh</button>
@@ -361,8 +361,8 @@ function renderSettingsContent(container, data, modelPayload, ctx, state) {
   container.innerHTML = `
     <div class="admin-view-head">
       <div>
-        <h2 class="admin-view-title">AI Models &amp; System Settings</h2>
-        <p class="admin-view-sub">Manage local CPU models, plan locks, uploads, maintenance, and announcements.</p>
+        <h2 class="admin-view-title">Models and settings</h2>
+        <p class="admin-view-sub">Configure transcription, translation, uploads and plan availability.</p>
       </div>
       <div class="admin-view-actions">
         <span class="admin-badge ${canEdit ? 'is-green' : 'is-amber'}">${icon(canEdit ? 'shield' : 'lock', 13)} ${canEdit ? 'Super admin access' : 'Read-only (admin)'}</span>

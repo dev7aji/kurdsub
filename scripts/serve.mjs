@@ -28,6 +28,9 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
@@ -205,12 +208,29 @@ const server = http.createServer(async (req, res) => {
       ...securityHeaders(),
     };
     if (pathname.startsWith('/admin/')) headers['X-Robots-Tag'] = 'noindex, nofollow';
-    res.writeHead(200, headers);
+    let range;
+    if (ext === '.mp4' || ext === '.mp3') {
+      headers['Accept-Ranges'] = 'bytes';
+      const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (match && req.method === 'GET' && (match[1] || match[2])) {
+        const start = match[1] ? Number(match[1]) : Math.max(0, info.size - Number(match[2]));
+        const end = match[1] && match[2] ? Math.min(info.size - 1, Number(match[2])) : info.size - 1;
+        if (start > end) {
+          res.writeHead(416, { 'Content-Range': `bytes */${info.size}`, ...securityHeaders() });
+          res.end();
+          return;
+        }
+        range = { start, end };
+        headers['Content-Length'] = end - start + 1;
+        headers['Content-Range'] = `bytes ${start}-${end}/${info.size}`;
+      }
+    }
+    res.writeHead(range ? 206 : 200, headers);
     if (req.method === 'HEAD') {
       res.end();
       return;
     }
-    createReadStream(filePath).on('error', () => {
+    createReadStream(filePath, range).on('error', () => {
       res.destroy();
     }).pipe(res);
   } catch (e) {

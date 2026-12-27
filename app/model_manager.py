@@ -50,12 +50,26 @@ class ModelSpec:
 MODEL_CATALOG: List[ModelSpec] = [
     ModelSpec("whisper-tiny", "faster-whisper tiny (INT8)", "~75 MB", "stt", "whisper", "Systran/faster-whisper-tiny", whisper_name="tiny"),
     ModelSpec("whisper-base", "faster-whisper base (INT8)", "~145 MB", "stt", "whisper", "Systran/faster-whisper-base", whisper_name="base"),
+    ModelSpec("whisper-small-en", "faster-whisper small.en (English INT8)", "~465 MB", "stt", "whisper", "Systran/faster-whisper-small.en", whisper_name="small.en"),
     ModelSpec("whisper-small", "faster-whisper small (INT8)", "~465 MB", "stt", "whisper", "Systran/faster-whisper-small", whisper_name="small"),
-    ModelSpec("nllb-600m", "NLLB-200 Distilled 600M (INT8 CT2)", "~1.2 GB", "translation", "nllb", "facebook/nllb-200-distilled-600M", nllb_hf_model="facebook/nllb-200-distilled-600M"),
-    ModelSpec("nllb-1.3b", "NLLB-200 Distilled 1.3B (INT8 CT2)", "~2.6 GB", "translation", "nllb", "facebook/nllb-200-distilled-1.3B", nllb_hf_model="facebook/nllb-200-distilled-1.3B"),
+    ModelSpec("nllb-600m", "NLLB-200 Distilled 600M (INT8 CT2)", "~670 MB", "translation", "nllb", "facebook/nllb-200-distilled-600M", nllb_hf_model="facebook/nllb-200-distilled-600M"),
+    ModelSpec("nllb-1.3b", "NLLB-200 Distilled 1.3B (INT8 CT2)", "~1.4 GB", "translation", "nllb", "facebook/nllb-200-distilled-1.3B", nllb_hf_model="facebook/nllb-200-distilled-1.3B"),
     ModelSpec("vekol-ckb", "RevgeAI/vekol-stt-ckb-tiny (ONNX)", "~45 MB", "optional", "vekol", "RevgeAI/vekol-stt-ckb-tiny"),
 ]
 MODEL_BY_ID: Dict[str, ModelSpec] = {spec.id: spec for spec in MODEL_CATALOG}
+
+
+def download_quantized_nllb(target: Path, force: bool = False) -> None:
+    """Install the tested OpenNMT conversion without loading 1.3B FP32 weights."""
+    from huggingface_hub import snapshot_download
+
+    snapshot_download(
+        "OpenNMT/nllb-200-distilled-1.3B-ct2-int8",
+        revision="70f572adafa4794890ce7826156a4209717855af",
+        allow_patterns=["*.json", "model.bin"],
+        local_dir=target,
+        force_download=force,
+    )
 
 
 def _now() -> float:
@@ -138,9 +152,7 @@ class ModelManager:
         return candidate if candidate.exists() else None
 
     def nllb_model_dir(self, spec: ModelSpec) -> Path:
-        if spec.id == "nllb-600m":
-            return settings.nllb_ct2_dir
-        return settings.models_dir / "nllb-200-distilled-1.3b-int8"
+        return settings.nllb_dir(spec.id.removeprefix("nllb-"))
 
     def vekol_model_dir(self, spec: ModelSpec) -> Path:
         return settings.models_dir / "vekol-stt-ckb-tiny"
@@ -423,12 +435,15 @@ class ModelManager:
             )
 
     def _download_nllb_ct2(self, spec: ModelSpec) -> None:
-        from ctranslate2.converters import TransformersConverter
-        from transformers import AutoTokenizer
-
         output_dir = self.nllb_model_dir(spec)
         if _looks_like_ct2_nllb_dir(output_dir):
             return
+        if spec.id == "nllb-1.3b":
+            self._progress(spec.id, 5, "Downloading NLLB-200 1.3B INT8...")
+            download_quantized_nllb(output_dir)
+            return
+        from ctranslate2.converters import TransformersConverter
+        from transformers import AutoTokenizer
         if output_dir.exists() and not _looks_like_ct2_nllb_dir(output_dir):
             shutil.rmtree(output_dir, ignore_errors=True)
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -583,8 +598,9 @@ class ModelManager:
         with self._lock:
             spec = self.spec(model_id)
             if spec.engine == "whisper":
-                was_loaded = getattr(registry.whisper, "loaded", False) and getattr(registry.whisper, "model_name", None) == spec.whisper_name
-                registry.whisper.unload()
+                was_loaded = self._is_loaded(spec, registry)
+                if was_loaded:
+                    registry.whisper.unload()
                 if self._active.get("whisper") == spec.id or was_loaded:
                     self._active["whisper"] = None
             elif spec.engine == "nllb":

@@ -7,7 +7,8 @@ import unicodedata
 _LETTERS = str.maketrans({
     "ي": "ی", "ى": "ی", "ك": "ک", "ة": "ە", "ۀ": "ە", "ھ": "ه", "ﻫ": "ه",
 })
-_INVISIBLE = re.compile(r"[\u061c\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
+# Preserve ZWNJ (U+200C): it prevents unwanted joins in Sorani words.
+_INVISIBLE = re.compile(r"[\u061c\u200b\u200d-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
 # Arabic harakat, Quranic marks, superscript alef and tatweel are not used in
 # standard Sorani orthography. Remove them before letter normalization.
 _DIACRITICS = re.compile(r"[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff]")
@@ -237,6 +238,46 @@ def normalize_sorani(text: str, *, common_fixes: bool = True) -> str:
     return cleaned.strip()
 
 
+MAX_CUE_SECONDS = 7.0
+MAX_CUE_CHARS = 100
+
+
+def _sentence_end(text: str) -> bool:
+    return bool(_END.search(text) and not _ABBREVIATION.search(text))
+
+
+def timed_cues(words, offset: float, window_end: float) -> list[dict]:
+    """Split on speech, not proportional text lengths. Whisper includes leading spaces."""
+    cues = []
+    pending = ""
+    for word in words:
+        if not word.word.strip():
+            continue
+        start = min(window_end, max(offset, round(offset + word.start, 3)))
+        end = min(window_end, max(start, round(offset + word.end, 3)))
+        prev = cues[-1] if cues else None
+        if prev:
+            combined = prev["text"] + word.word
+            pause = start - prev["end"]
+            # A split subword, e.g. ",000th", belongs to the preceding word.
+            if not word.word[0].isspace() or (
+                not _sentence_end(prev["text"]) and pause <= .9
+                and end - prev["start"] <= MAX_CUE_SECONDS and len(combined) <= MAX_CUE_CHARS
+            ):
+                prev.update(text=combined, end=max(prev["end"], end))
+                continue
+            start = max(start, prev["end"])
+        if end > start:
+            cues.append({"start": start, "end": end, "text": (pending + word.word).strip()})
+            pending = ""
+        elif prev:
+            prev["text"] += word.word
+        else:
+            # Alignment can give the first word zero duration.
+            pending += word.word
+    return cues
+
+
 def merge_sentence_fragments(transcript: dict) -> dict:
     merged: list[dict] = []
     for cue in transcript.get("segments", []):
@@ -247,11 +288,16 @@ def merge_sentence_fragments(transcript: dict) -> dict:
         previous = merged[-1] if merged else None
         if previous:
             combined = f'{previous["text"]} {text}'
-            is_open = not _END.search(previous["text"]) or _ABBREVIATION.search(previous["text"])
+            is_open = not _sentence_end(previous["text"])
             if (is_open and current["start"] - previous["end"] <= 0.9
-                    and current["end"] - previous["start"] <= 10 and len(combined) <= 215):
-                previous.update(text=combined, end=current["end"])
+                    and current["end"] - previous["start"] <= MAX_CUE_SECONDS and len(combined) <= MAX_CUE_CHARS):
+                previous.update(text=combined, end=max(previous["end"], current["end"]))
                 continue
+            if current["start"] < previous["end"]:
+                if current["end"] <= previous["end"]:
+                    previous["text"] = combined
+                    continue
+                current["start"] = previous["end"]
         merged.append(current)
     return {**transcript, "segments": merged}
 

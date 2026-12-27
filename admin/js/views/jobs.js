@@ -360,7 +360,7 @@ export async function render(container, ctx) {
     <div class="admin-view-head">
       <div>
         <h2 class="admin-view-title">Jobs &amp; Worker Queue</h2>
-        <p class="admin-view-sub">Monitor audio processing jobs in real time, inspect FFmpeg / Whisper / NLLB logs, retry failures, cancel stuck work, and check local worker health.</p>
+        <p class="admin-view-sub">Inspect a recording, retry a failure or cancel a job.</p>
       </div>
       <div class="admin-view-actions">
         <span class="admin-live-pill" id="jobs-live-pill" title="Jobs table auto-refreshes every 4 seconds"><span class="admin-live-dot"></span><span id="jobs-live-text">Live · waiting for first update</span></span>

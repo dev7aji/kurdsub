@@ -58,17 +58,20 @@ await writeFile(path.join(DIST, 'index.html'), html, 'utf8');
 await writeFile(path.join(DIST, 'studio.html'), html, 'utf8');
 
 /* ---------- CSS ---------- */
-const cssSource = await readFile(path.join(ROOT, 'css', 'styles.css'), 'utf8');
-let cssOut = cssSource;
-if (esbuild) {
-  const result = await esbuild.transform(cssSource, { loader: 'css', minify: true });
-  cssOut = result.code;
+async function buildStyles(file) {
+  const source = await readFile(path.join(ROOT, 'css', file), 'utf8');
+  const result = await esbuild?.transform(source, { loader: 'css', minify: true, sourcefile: file });
+  if (result?.warnings.length) throw new Error(result.warnings.map(w => `${file}: ${w.text}`).join('\n'));
+  const out = result?.code ?? source;
+  await writeFile(path.join(DIST, 'css', file), out, 'utf8');
+  return out;
 }
-await writeFile(path.join(DIST, 'css', 'styles.css'), cssOut, 'utf8');
-await cp(path.join(ROOT, 'css', 'test-motion.css'), path.join(DIST, 'css', 'test-motion.css'));
+const cssOut = await buildStyles('styles.css');
+await buildStyles('test-motion.css');
+await buildStyles('folio.css');
 
 /* ---------- JS ---------- */
-for (const file of ['config.js', 'app.js', 'i18n-ckb.js', 'subtitle-editor.js']) {
+for (const file of ['config.js', 'app.js', 'i18n-ckb.js', 'subtitle-editor.js', 'test-motion.js']) {
   const source = await readFile(path.join(ROOT, 'js', file), 'utf8');
   let out = source;
   if (esbuild) {
@@ -82,7 +85,6 @@ for (const file of ['config.js', 'app.js', 'i18n-ckb.js', 'subtitle-editor.js'])
   }
   await writeFile(path.join(DIST, 'js', file), out, 'utf8');
 }
-await cp(path.join(ROOT, 'js', 'test-motion.js'), path.join(DIST, 'js', 'test-motion.js'));
 
 /* ---------- Admin Panel ---------- */
 async function copyAdminDir(srcDir, destDir) {

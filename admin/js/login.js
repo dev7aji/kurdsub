@@ -52,7 +52,7 @@ function setSubmitting(busy) {
   if (!submitBtn) return;
   submitBtn.disabled = busy;
   submitBtn.style.opacity = busy ? '0.78' : '1';
-  if (submitLabel) submitLabel.textContent = busy ? 'Signing in…' : 'Sign in to Admin Console';
+  if (submitLabel) submitLabel.textContent = busy ? 'Signing in…' : 'Sign in';
   const existingSpinner = submitBtn.querySelector('.admin-spinner');
   if (busy && !existingSpinner) {
     const spinner = document.createElement('span');

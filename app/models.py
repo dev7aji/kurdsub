@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import logging
 import threading
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
 from .config import settings
+from .sorani_postprocess import timed_cues
 
 LOG = logging.getLogger(__name__)
 
@@ -143,7 +145,7 @@ class WhisperEngine:
                     vad_filter=settings.whisper_vad_filter,
                     vad_parameters=vad_parameters,
                     condition_on_previous_text=False,
-                    word_timestamps=False,
+                    word_timestamps=True,
                     without_timestamps=False,
                 )
 
@@ -158,14 +160,27 @@ class WhisperEngine:
                     if not raw:
                         break
                     samples = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768
+                    # Cut near a pause rather than through a word at exactly 120s.
+                    # Seek back the unused tail so every input sample is consumed once.
+                    if recording.tell() < recording.getnframes():
+                        block = rate // 5
+                        tail = samples[-50 * block:].reshape(50, block)
+                        quiet = int(np.argmin(np.mean(tail * tail, axis=1)))
+                        unused = (50 - quiet) * block - block // 2
+                        recording.setpos(recording.tell() - unused)
+                        samples = samples[:-unused]
+                    window_end = round(recording.tell() / rate, 3)
                     window, _ = transcribe_window(samples)
                     for segment in window:
-                        if segment.text.strip():
-                            segments.append({
-                                "start": round(offset + segment.start, 3),
-                                "end": round(offset + segment.end, 3),
-                                "text": segment.text.strip(),
-                            })
+                        cues = timed_cues(segment.words or [], offset, window_end)
+                        if not cues and segment.text.strip():
+                            start = max(offset, round(offset + segment.start, 3))
+                            end = min(window_end, round(offset + segment.end, 3))
+                            if end > start:
+                                cues = [{"start": start, "end": end, "text": segment.text.strip()}]
+                        segments.extend(cues)
+                        if progress_cb and duration and cues:
+                            progress_cb(min(1.0, cues[-1]["end"] / duration))
                     if progress_cb and duration:
                         progress_cb(min(1.0, recording.tell() / rate / duration))
 
@@ -220,8 +235,6 @@ class TranslationEngine:
         self.hf_model = None
         self.tokenizer = None
         self.hf_tokenizer = None
-        self.source_lang_token: Optional[str] = None
-        self.target_lang_token: Optional[str] = None
         self.ct2_dir = settings.nllb_ct2_dir
         self.hf_model_id = settings.nllb_hf_model
 
@@ -277,8 +290,6 @@ class TranslationEngine:
         self.hf_model = None
         self.tokenizer = None
         self.hf_tokenizer = None
-        self.source_lang_token = None
-        self.target_lang_token = None
         self.loaded = False
         self.backend = None
         self.error = None
@@ -296,7 +307,7 @@ class TranslationEngine:
 
     def _load_ctranslate2(self, model_dir: Path, hf_model: str, local_only: bool) -> None:
         import ctranslate2
-        from transformers import AutoTokenizer
+        from tokenizers import Tokenizer
 
         model_file = model_dir / "model.bin"
         if not model_file.is_file():
@@ -313,25 +324,27 @@ class TranslationEngine:
             inter_threads=1,
             intra_threads=settings.translation_threads,
         )
-        try:
+        # Load the local fast tokenizer directly. No Transformers model or
+        # Python copy of the 256k-entry vocabulary is needed for CT2.
+        path = model_dir / "tokenizer.json"
+        if path.is_file():
+            tokenizer = Tokenizer.from_file(str(path))
+        else:
+            from transformers import AutoTokenizer
             tokenizer = AutoTokenizer.from_pretrained(
-                str(model_dir),
-                src_lang=settings.source_lang,
-                tgt_lang=settings.target_lang,
-                local_files_only=True,
-            )
-        except Exception:
-            # Older conversions may not contain tokenizer files; fall back to
-            # the locally cached Hugging Face tokenizer.
-            tokenizer = AutoTokenizer.from_pretrained(
-                hf_model,
+                str(model_dir) if (model_dir / "sentencepiece.bpe.model").exists() else hf_model,
                 src_lang=settings.source_lang,
                 tgt_lang=settings.target_lang,
                 local_files_only=local_only,
-            )
+            ).backend_tokenizer
 
+        tokenizer.no_padding()
+        tokenizer.no_truncation()
+        for token in (settings.source_lang, settings.target_lang, "</s>"):
+            if tokenizer.token_to_id(token) is None:
+                raise ModelError(f"NLLB tokenizer is missing {token}.", "INVALID_TOKENIZER")
         self.ct2 = translator
-        self._set_tokenizer(tokenizer)
+        self.tokenizer = tokenizer
 
     def _load_transformers(self, hf_model: str, local_only: bool) -> None:
         if self.hf_model is not None:
@@ -354,24 +367,6 @@ class TranslationEngine:
         model.eval()
         self.hf_model = model
         self.hf_tokenizer = tokenizer
-        self._set_tokenizer(tokenizer)
-
-    def _set_tokenizer(self, tokenizer: Any) -> None:
-        self.tokenizer = tokenizer
-        self.source_lang_token = self._lang_token(tokenizer, settings.source_lang)
-        self.target_lang_token = self._lang_token(tokenizer, settings.target_lang)
-
-    @staticmethod
-    def _lang_token(tokenizer: Any, lang_code: str) -> str:
-        try:
-            token_id = tokenizer.convert_tokens_to_ids(lang_code)
-            if isinstance(token_id, int) and token_id >= 0:
-                token = tokenizer.convert_ids_to_tokens(token_id)
-                if token:
-                    return str(token)
-        except Exception:
-            pass
-        return lang_code
 
     def _ensure_hf_fallback(self) -> bool:
         if self.hf_model is not None:
@@ -379,7 +374,7 @@ class TranslationEngine:
         if not settings.allow_transformers_fallback:
             return False
         try:
-            self._load_transformers()
+            self._load_transformers(self.hf_model_id, settings.nllb_local_only)
             LOG.warning("Activated Transformers NLLB fallback for this batch.")
             return True
         except Exception as exc:
@@ -452,12 +447,13 @@ class TranslationEngine:
         if self.ct2 is None or self.tokenizer is None:
             raise ModelError("CTranslate2 translator is not loaded.", "MODEL_NOT_LOADED")
 
-        # CT2 does not append EOS for NLLB. Preserve the tokenizer's complete
-        # source sequence, including eng_Latn and the final </s>.
-        encoded = self.tokenizer(list(texts), truncation=True, max_length=settings.nllb_max_input_tokens)
-        source_tokens = [self.tokenizer.convert_ids_to_tokens(ids) for ids in encoded["input_ids"]]
-
-        target_prefix = [[self.target_lang_token or settings.target_lang]] * len(source_tokens)
+        # Different NLLB releases serialize different language defaults. Set
+        # the source prefix and EOS explicitly, and never silently cut a cue.
+        encoded = self.tokenizer.encode_batch(list(texts), add_special_tokens=False)
+        source_tokens = [[settings.source_lang, *line.tokens, "</s>"] for line in encoded]
+        if any(len(line) > settings.nllb_max_input_tokens for line in source_tokens):
+            raise ModelError("Subtitle exceeds NLLB input length.", "TRANSLATION_INPUT_TOO_LONG")
+        target_prefix = [[settings.target_lang] for _ in source_tokens]
         results = self.ct2.translate_batch(
             source_tokens,
             target_prefix=target_prefix,
@@ -473,16 +469,10 @@ class TranslationEngine:
         translations: List[str] = []
         for result in results:
             hypothesis = result.hypotheses[0] if getattr(result, "hypotheses", None) else []
-            if hypothesis and self.target_lang_token and hypothesis[0] == self.target_lang_token:
+            if hypothesis and hypothesis[0] == settings.target_lang:
                 hypothesis = hypothesis[1:]
-            token_ids = self.tokenizer.convert_tokens_to_ids(hypothesis)
-            if isinstance(token_ids, int):
-                token_ids = [token_ids]
-            text = self.tokenizer.decode(
-                token_ids,
-                skip_special_tokens=True,
-                clean_up_tokenization_spaces=True,
-            )
+            token_ids = [self.tokenizer.token_to_id(token) for token in hypothesis]
+            text = self.tokenizer.decode(token_ids, skip_special_tokens=True)
             translations.append(str(text).strip())
         return translations
 

@@ -115,7 +115,7 @@ export async function render(container, ctx) {
     <div class="admin-view-head">
       <div>
         <h2 class="admin-view-title">Security &amp; Error Logs</h2>
-        <p class="admin-view-sub">Filter API errors, failed uploads, rate-limit hits, authentication events, and admin audit activity. Every admin mutation is recorded with actor and IP.</p>
+        <p class="admin-view-sub">Review sign-ins, account changes and failed requests.</p>
       </div>
       <div class="admin-view-actions">
         <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" id="logs-refresh-btn">${icon('retry', 14)} Refresh logs</button>

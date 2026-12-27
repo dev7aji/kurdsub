@@ -220,6 +220,8 @@ function applyWorkerJob(db, job, w) {
   assign('status', nextStatus);
   assign('progress', nextProgress);
   assign('stage', nextStage);
+  if (w.whisper_model) assign('whisperModel', w.whisper_model);
+  if (w.translation_model) assign('translationModel', w.translation_model);
   assign('segments', nextSegments);
   assign('error', nextError);
   assign('durationSec', Number(w.duration_sec) || Number(job.durationSec) || 0);

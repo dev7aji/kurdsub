@@ -68,7 +68,10 @@ class Settings:
         self.jobs_file = self.data_dir / "jobs.json"
         self.models_dir = _env_path("WORKER_MODELS_DIR", WORKER_ROOT / "models")
         self.whisper_download_root = _env_path("WHISPER_DOWNLOAD_ROOT", self.models_dir / "whisper")
-        self.nllb_ct2_dir = _env_path("NLLB_CT2_MODEL_DIR", self.models_dir / "nllb-200-distilled-600m-int8")
+        self.nllb_variant = _env_str("NLLB_VARIANT", "1.3b").lower()
+        if self.nllb_variant not in {"600m", "1.3b"}:
+            raise ValueError("NLLB_VARIANT must be 600m or 1.3b")
+        self.nllb_ct2_dir = self.nllb_dir(self.nllb_variant)
         self.hf_home = _env_path("HF_HOME", self.models_dir / "hf-cache")
 
         # Hugging Face offline caches. Set before transformers/huggingface_hub import.
@@ -103,7 +106,7 @@ class Settings:
 
         # faster-whisper (CPU INT8). The worker is intentionally CPU-only:
         # device is always "cpu" even if a GPU is present.
-        self.whisper_model = _env_str("WHISPER_MODEL", "base")
+        self.whisper_model = _env_str("WHISPER_MODEL", "small.en")
         self.whisper_device = "cpu"
         self.whisper_compute_type = _env_str("WHISPER_COMPUTE_TYPE", "int8")
         self.whisper_cpu_threads = _env_int(
@@ -112,30 +115,34 @@ class Settings:
             1,
             32,
         )
-        self.whisper_beam_size = _env_int("WHISPER_BEAM_SIZE", 5, 1, 10)
+        self.whisper_beam_size = _env_int("WHISPER_BEAM_SIZE", 3, 1, 10)
         self.whisper_vad_filter = _env_bool("WHISPER_VAD_FILTER", True)
         self.whisper_local_only = _env_bool("WHISPER_LOCAL_ONLY", True)
 
         # NLLB-200 translation (CTranslate2 INT8 primary; transformers fallback)
         self.source_lang = "eng_Latn"
         self.target_lang = "ckb_Arab"
-        self.nllb_hf_model = _env_str("NLLB_HF_MODEL", "facebook/nllb-200-distilled-600M")
+        self.nllb_hf_model = _env_str("NLLB_HF_MODEL", f"facebook/nllb-200-distilled-{self.nllb_variant.upper()}")
         self.nllb_local_only = _env_bool("NLLB_LOCAL_ONLY", True)
         self.nllb_batch_size = _env_int("NLLB_BATCH_SIZE", 8, 1, 64)
         self.nllb_max_input_tokens = _env_int("NLLB_MAX_INPUT_TOKENS", 512, 32, 1024)
         self.nllb_max_decoding_tokens = _env_int("NLLB_MAX_DECODING_TOKENS", 512, 32, 1024)
-        self.nllb_beam_size = _env_int("NLLB_BEAM_SIZE", 5, 1, 10)
+        self.nllb_beam_size = _env_int("NLLB_BEAM_SIZE", 3, 1, 10)
         self.translation_threads = _env_int(
             "TRANSLATION_THREADS",
             max(1, min(4, os.cpu_count() or 2)),
             1,
             32,
         )
-        self.allow_transformers_fallback = _env_bool("NLLB_ALLOW_TRANSFORMERS_FALLBACK", True)
+        self.allow_transformers_fallback = _env_bool("NLLB_ALLOW_TRANSFORMERS_FALLBACK", False)
 
         # Keep OpenMP/threads predictable on small VPS instances.
         os.environ.setdefault("OMP_NUM_THREADS", str(self.translation_threads))
         os.environ.setdefault("MKL_NUM_THREADS", str(self.translation_threads))
+
+    def nllb_dir(self, variant: str) -> Path:
+        path = self.models_dir / f"nllb-200-distilled-{variant}-int8"
+        return _env_path("NLLB_CT2_MODEL_DIR", path) if variant == self.nllb_variant else path
 
     def ensure_directories(self) -> None:
         for directory in (

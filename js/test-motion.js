@@ -1,14 +1,13 @@
-/* TEST-ONLY Home preview, bridge connector, divider beam and reveal. */
+/* Sign-in dialog and narrated subtitle examples. */
 (() => {
   'use strict';
-
-  const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
   function startAuthEnhancement() {
     const modal = document.getElementById('auth-modal');
     const card = modal?.querySelector('.ut-modal');
     const form = document.getElementById('auth-form');
-    if (!card || !form || card.classList.contains('ut-auth-enhanced')) return;
+    if (!card || !form || !card.querySelector('#auth-tab-login') || !card.querySelector('#auth-tab-signup')
+        || card.classList.contains('ut-auth-enhanced')) return;
     card.classList.add('ut-auth-enhanced');
 
     const banner = document.createElement('div');
@@ -20,15 +19,11 @@
     const brand = document.createElement('span');
     brand.className = 'ut-auth-brand';
     brand.textContent = 'KurdSub';
-    const reassurance = document.createElement('span');
-    reassurance.className = 'ut-auth-reassurance';
-    banner.append(mark, brand, reassurance);
+    banner.append(mark, brand);
     card.insertBefore(banner, card.querySelector('#auth-modal-title'));
 
     const footer = document.createElement('div');
     footer.className = 'ut-auth-footer';
-    const separator = document.createElement('span');
-    separator.className = 'ut-auth-separator';
     const demo = document.createElement('button');
     demo.type = 'button';
     demo.className = 'ut-auth-demo';
@@ -37,17 +32,14 @@
       returnFocus = false;
       window.closeAuthModal();
       window.goToHomeSection('home-live-preview');
+      document.querySelector('#home-live-preview .ut-clean-tab.is-active')?.focus({ preventScroll: true });
     });
-    footer.append(separator, demo);
+    footer.append(demo);
     card.append(footer);
 
     function updateLanguage() {
       const sorani = document.body.classList.contains('lang-ckb');
-      reassurance.textContent = sorani
-        ? 'ستۆدیۆی کوردیی سۆرانی بە پێشینەی پاراستنی تایبەتمەندی'
-        : 'Privacy-first Kurdish Sorani studio';
-      separator.textContent = sorani ? 'یان دەستبەجێ تاقی بکەرەوە' : 'or test instantly';
-      demo.textContent = sorani ? 'پێشبینینی نموونە ببینە' : 'Explore demo preview';
+      demo.textContent = sorani ? 'نموونەکە ببینە' : 'View sample';
       document.getElementById('toggle-pw-btn')?.setAttribute('aria-label',
         sorani ? 'پیشاندان یان شاردنەوەی تێپەڕەوشە' : 'Show or hide password');
     }
@@ -62,15 +54,6 @@
       'auth-name': ['circle:12,8,3', 'path:M5 20a7 7 0 0 1 14 0'],
       'auth-email': ['rect:3,5,18,14,2', 'path:m4 7 8 6 8-6'],
       'auth-password': ['rect:5,10,14,11,2', 'path:M8 10V7a4 4 0 0 1 8 0v3'],
-    };
-    const messages = {
-      identifier: ['Enter your username or email.', 'ناوی بەکارهێنەر یان ئیمەیڵ بنووسە.'],
-      username: ['Username must be 3–24 characters using only letters, numbers, and underscores.',
-        'ناوی بەکارهێنەر دەبێت ٣ تا ٢٤ کاراکتەر بێت و تەنها پیت، ژمارە و _ لەخۆ بگرێت.'],
-      name: ['Enter your full name.', 'ناوی تەواوت بنووسە.'],
-      email: ['Enter a valid email address.', 'ناونیشانێکی دروستی ئیمەیڵ بنووسە.'],
-      password: ['Enter your password.', 'تێپەڕەوشە بنووسە.'],
-      signupPassword: ['Password must be at least 8 characters.', 'تێپەڕەوشە دەبێت لانیکەم ٨ کاراکتەر بێت.'],
     };
     const fields = {};
     for (const id of Object.keys(iconPaths)) {
@@ -120,7 +103,13 @@
     }
     const password = fields['auth-password']?.input;
     const toggle = document.getElementById('toggle-pw-btn');
-    if (password) password.dir = 'ltr';
+    if (password && toggle) {
+      password.dir = 'ltr';
+      toggle.setAttribute('aria-controls', password.id);
+      const syncPassword = () => toggle.setAttribute('aria-pressed', String(password.type === 'text'));
+      new MutationObserver(syncPassword).observe(password, { attributeFilter: ['type'] });
+      syncPassword();
+    }
 
     function clearField(id) {
       const field = fields[id];
@@ -130,14 +119,6 @@
     }
     function clearFields() {
       Object.keys(fields).forEach(clearField);
-    }
-    function fail(id, key) {
-      const field = fields[id];
-      if (!field) return false;
-      field.error.textContent = messages[key][document.body.classList.contains('lang-ckb') ? 1 : 0];
-      field.input.setAttribute('aria-invalid', 'true');
-      field.input.focus();
-      return true;
     }
     const loginTab = document.getElementById('auth-tab-login');
     const signupTab = document.getElementById('auth-tab-signup');
@@ -151,29 +132,11 @@
     }
     if (loginTab && signupTab) syncTabs();
 
-    form.addEventListener('submit', (event) => {
-      const signup = signupTab?.classList.contains('is-active');
-      const value = id => fields[id]?.input.value.trim() || '';
-      let invalid = null;
-      if (signup) {
-        if (!/^[A-Za-z0-9_]{3,24}$/.test(value('auth-username'))) invalid = ['auth-username', 'username'];
-        else if (!value('auth-name')) invalid = ['auth-name', 'name'];
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('auth-email'))) invalid = ['auth-email', 'email'];
-        else if ((password?.value || '').length < 8) invalid = ['auth-password', 'signupPassword'];
-      } else {
-        if (!value('auth-identifier')) invalid = ['auth-identifier', 'identifier'];
-        else if (!password?.value) invalid = ['auth-password', 'password'];
-      }
-      if (!invalid) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      fail(...invalid);
-    }, true);
-
     const submit = document.getElementById('auth-submit-btn');
     if (submit) {
       const syncBusy = () => {
         const busy = submit.disabled;
+        for (const tab of [loginTab, signupTab]) if (tab) tab.disabled = busy;
         submit.classList.toggle('is-loading', busy);
         submit.setAttribute('aria-busy', String(busy));
       };
@@ -207,9 +170,61 @@
     });
   }
 
+  // Narration is the only clock. Let the decoder advance between corrections:
+  // assigning currentTime every animation frame would continually flush its buffer.
+  function createHeroReel(scene) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const video = scene.querySelector('.hero-video');
+    video.muted = true;
+    let idle = true, visible = true, playing = false, blocked = false;
+    let time = 0;
+
+    function sync(force = false) {
+      if (motion.matches) return video.pause();
+      if (!(idle ? visible : playing)) video.pause();
+      else if (video.paused && !blocked) {
+        video.play().catch(error => {
+          if (error.name === 'AbortError') return;
+          blocked = true;
+          console.warn('[Hero] Inline montage playback failed:', error);
+        });
+      }
+      if (!Number.isFinite(video.duration) || !video.duration) return;
+      const target = idle ? video.currentTime : time % video.duration;
+      const delta = target - video.currentTime;
+      if (!idle && ((force && Math.abs(delta) > .001) || (!video.seeking && Math.abs(delta) > .065))) {
+        video.currentTime = target;
+      }
+      const rate = 1 + (Math.abs(delta) > .012 && !force
+        ? Math.max(-.08, Math.min(.08, delta * 2)) : 0);
+      if (video.playbackRate !== rate) video.playbackRate = rate;
+    }
+    motion.addEventListener('change', () => sync(true));
+    video.addEventListener('loadedmetadata', () => sync(true));
+    video.addEventListener('error', () => console.error('[Hero] Montage load failed:', video.error));
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (idle) sync();
+    }).observe(scene);
+
+    return {
+      preview() {
+        idle = true;
+        sync();
+      },
+      update(seconds, running, force = false) {
+        idle = false;
+        time = seconds;
+        playing = running;
+        if (force) blocked = false;
+        sync(force);
+      },
+    };
+  }
+
   function startPreview() {
-    const bridge = document.querySelector('#view-home .ut-bridge-wrap');
-    if (!bridge || document.getElementById('home-live-preview')) return;
+    const strip = document.querySelector('#view-home .ut-stats-strip');
+    if (!strip || document.getElementById('home-live-preview')) return;
 
     function element(tag, className, text) {
       const node = document.createElement(tag);
@@ -220,40 +235,56 @@
 
     const recordings = [
       {
-        title: 'Podcast', file: 'AI_Design_Talk_ep04.mp3',
+        title: 'Documentary', file: 'Bradost Ridge — Dawn.mp4', audio: 'summit',
+        times: [0, 3.25, 7, 12],
         lines: [
-          { name: 'Nora', en: 'We spent the last month testing the new interface with working editors.',
-            ckb: 'مانگی ڕابردوو ڕووکارە نوێیەکەمان لەگەڵ دەستکاریکەرانی پیشەیی تاقی کردەوە.' },
-          { name: 'Adam', en: 'The biggest change is how quickly they can review each subtitle.',
-            ckb: 'گەورەترین گۆڕان ئەوەیە کە چەندە خێرا دەتوانن هەر ژێرنووسێک بپشکنن.' },
-          { name: 'Sara', en: 'Now the timing and translation stay together on one screen.',
-            ckb: 'ئێستا کات‌بەندی و وەرگێڕان لە یەک شاشەدا پێکەوە دەمێننەوە.' },
+          { name: 'Ava', en: 'We left the village... before sunrise.',
+            ckb: 'لە گوندەکە دەرچووین… پێش هەڵاتنی خۆر.' },
+          { name: 'Ava', en: 'It took us two hours to get up here.',
+            ckb: 'دوو کاتژمێرمان پێ چوو تا گەیشتینە ئێرە.' },
+          { name: 'Ava', en: "See that bend in the river? ... That's where we started.",
+            ckb: 'ئەو چەماوەی ڕووبارەکە دەبینیت؟ … لەوێوە بە ڕێ کەوتین.' },
         ],
       },
       {
-        title: 'Keynote', file: 'Product_Keynote_2026.mp3',
+        title: 'Podcast', file: 'After Hours 08 — The bakery.mp3', audio: 'podcast',
+        times: [0, 2.924, 7.924, 11.548],
         lines: [
-          { name: 'Maya', en: 'Today we are sharing a simpler way to edit recordings.',
-            ckb: 'ئەمڕۆ ڕێگایەکی ئاسانتر بۆ دەستکاریکردنی تۆمارەکان پێشکەش دەکەین.' },
-          { name: 'Omar', en: 'Every subtitle can be checked before the final export.',
-            ckb: 'هەر ژێرنووسێک دەتوانرێت پێش هەناردەکردنی کۆتایی بپشکنرێت.' },
-          { name: 'Lena', en: 'That gives teams more time to focus on the story.',
-            ckb: 'ئەمە کاتی زیاتر بە تیمەکان دەدات بۆ ئەوەی سەرنج لەسەر چیرۆکەکە بدەن.' },
+          { name: 'Nora', en: 'What time do you open the bakery?',
+            ckb: 'کاتژمێر چەند نانەواخانەکە دەکەیتەوە؟' },
+          { name: 'Sara', en: 'At six. But I’m usually there by four.',
+            ckb: 'لە شەش. بەڵام زۆرجار کاتژمێر چوار لەوێم.' },
+          { name: 'Nora', en: 'Four in the morning? Every day?',
+            ckb: 'چواری بەیانی؟ هەموو ڕۆژێک؟' },
         ],
       },
       {
-        title: 'Interview', file: 'Research_Interview_07.mp3',
+        title: 'Keynote', file: 'City Library — Opening remarks.mp3', audio: 'keynote',
+        times: [0, 4.049, 8.050, 12.998],
         lines: [
-          { name: 'Rana', en: 'What did you notice when the first recording was ready?',
-            ckb: 'کاتێک یەکەم تۆمار ئامادە بوو، چی تێبینیت کرد؟' },
-          { name: 'Daniel', en: 'I could follow the conversation without losing the context.',
-            ckb: 'توانیم گفتوگۆکە بەدوادا بچم بەبێ ئەوەی چوارچێوەکە لەدەست بدەم.' },
-          { name: 'Leila', en: 'The speaker labels made the review much easier for everyone.',
-            ckb: 'ناونیشانەکانی قسەکەران پشکنینەوەکەیان بۆ هەمووان زۆر ئاسانتر کرد.' },
+          { name: 'Maya', en: 'Our first library was a room above a shop.',
+            ckb: 'یەکەم کتێبخانەمان ژوورێک بوو لە سەرووی دووکانێکەوە.' },
+          { name: 'Maya', en: 'We had two shelves and a borrowed desk.',
+            ckb: 'دوو ڕەفە و مێزێکی خوازراومان هەبوو.' },
+          { name: 'Maya', en: 'Last week, we lent out our ten thousandth book.',
+            ckb: 'هەفتەی ڕابردوو دەهەزارەمین کتێبمان بە خواستن دا.' },
+        ],
+      },
+      {
+        title: 'Interview', file: 'Rana Salih — 12 May.mp3', audio: 'interview',
+        times: [0, 3.586, 8.165, 11.899],
+        lines: [
+          { name: 'Leila', en: 'Who taught you to take photographs?',
+            ckb: 'کێ فێری وێنەگرتنی کردی؟' },
+          { name: 'Rana', en: 'My father. He used to photograph weddings.',
+            ckb: 'باوکم. جاران لە ئاهەنگی هاوسەرگیریدا وێنەی دەگرت.' },
+          { name: 'Rana', en: 'He let me use his old camera on Fridays.',
+            ckb: 'هەینییان ڕێگەی دەدام کامێرا کۆنەکەی بەکاربهێنم.' },
         ],
       },
     ];
-    const times = ['00:00', '00:06', '00:12'];
+    let times, duration;
+    const clockText = seconds => '00:' + String(Math.floor(seconds)).padStart(2, '0');
     let activeRecording = 0;
 
     const section = element('section', 'ut-preview-section');
@@ -262,12 +293,12 @@
     const card = element('div', 'ut-clean-card');
     const top = element('div', 'ut-clean-top');
     const title = element('div', 'ut-clean-title-row');
+    title.dir = 'ltr';
     const wave = element('span', 'ut-clean-wave');
     wave.setAttribute('aria-hidden', 'true');
     for (let index = 0; index < 6; index++) wave.append(document.createElement('i'));
     const filename = element('strong', 'ut-preview-filename');
-    const duration = element('span', 'ut-preview-duration', '00:18');
-    title.append(wave, filename, duration);
+    title.append(wave, filename);
     const tabs = element('div', 'ut-clean-pill-tabs');
     tabs.setAttribute('role', 'group');
     tabs.setAttribute('aria-label', 'Sample recording');
@@ -282,38 +313,131 @@
     top.append(title, tabs);
 
     const body = element('div', 'ut-clean-body');
-    const transcript = element('div', 'ut-clean-col');
-    const translations = element('div', 'ut-clean-col');
-    body.dir = 'ltr';
-    transcript.append(element('div', 'ut-clean-label', 'Transcript'));
-    translations.append(element('div', 'ut-clean-label', 'Kurdish Sorani • کوردی سۆرانی'));
-    const translatedLines = element('div', 'ut-preview-translations');
-    translatedLines.dir = 'rtl';
-    translatedLines.lang = 'ckb';
+    const film = document.getElementById('film');
+    const captions = film.querySelector('.film-caption');
+    const landscape = document.querySelector('.ridge-scene');
+    const hero = landscape.parentElement;
+    const reel = createHeroReel(landscape);
+    const firstPair = captions.firstElementChild;
+    const spare = firstPair.cloneNode(true);
+    spare.classList.remove('is-current');
+    spare.setAttribute('aria-hidden', 'true');
+    captions.append(spare);
+    const pairs = [firstPair, spare];
+    let current = 0;
+    let shown = recordings[0].lines[0];
 
-    const rows = times.map((time, index) => {
+    function writePair(pair, line) {
+      pair.firstElementChild.textContent = line.ckb;
+      pair.lastElementChild.textContent = line.en;
+    }
+    writePair(firstPair, shown);
+
+    function showScene(line) {
+      if (line === shown) return;
+      const next = 1 - current;
+      writePair(pairs[next], line);
+      pairs.forEach((pair, i) => {
+        pair.classList.toggle('is-current', i === next);
+        pair.setAttribute('aria-hidden', String(i !== next));
+      });
+      current = next;
+      shown = line;
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      (document.fullscreenElement === film ? film : hero).prepend(landscape);
+    });
+    const expand = film.querySelector('.film-expand');
+    const cc = film.querySelector('.film-cc');
+    cc.addEventListener('click', () => {
+      captions.hidden = !captions.hidden;
+      cc.setAttribute('aria-pressed', String(!captions.hidden));
+    });
+    expand.hidden = !document.fullscreenEnabled;
+    expand.addEventListener('click', () => {
+      if (document.fullscreenElement === film) document.exitFullscreen();
+      else film.requestFullscreen().catch(() => goToHomeSection('home-live-preview'));
+    });
+
+    // Both views share one clock, including when a cue is selected in the transcript.
+    function createTransport(size) {
+      const transport = element('div', 'sample-transport');
+      transport.dir = 'ltr';
+      const timeline = element('div', 'ut-preview-timeline');
+      const play = element('button', 'sample-play');
+      play.type = 'button';
+      play.addEventListener('click', togglePlayback);
+      const seek = element('input', 'sample-seek');
+      Object.assign(seek, { type:'range', min:0, step:0.001, value:0 });
+      seek.setAttribute('aria-label', 'Subtitle preview time');
+      seek.addEventListener('input', () => {
+        seekTo(seek.valueAsNumber);
+      });
+      const clock = element('span', 'sample-clock');
+      const cursor = element('span', 'sample-cursor');
+      const bars = [];
+      timeline.append(seek, cursor);
+      const end = element('span', 'sample-end');
+      transport.append(play, clock, timeline, end);
+      for (let i = 0; i < size; i++) {
+        const bar = document.createElement('i');
+        bar.style.height = '10%';
+        timeline.append(bar);
+        bars.push(bar);
+      }
+      let played = 0;
+      function update(seconds, label) {
+        seek.value = seconds;
+        if (clock.textContent !== label) clock.textContent = label;
+        cursor.style.left = `${seconds/duration*100}%`;
+        const count = Math.round(seconds/duration * bars.length);
+        while (played < count) bars[played++].classList.add('played');
+        while (played > count) bars[--played].classList.remove('played');
+      }
+      function drawPeaks(samples) {
+        const stride = samples.length / bars.length;
+        bars.forEach((bar, i) => {
+          let peak = 0;
+          for (let j = Math.floor(i * stride); j < (i + 1) * stride; j++) {
+            peak = Math.max(peak, Math.abs(samples[j]));
+          }
+          bar.style.height = `${8 + 92 * Math.min(1, Math.sqrt(peak))}%`;
+        });
+      }
+      return {transport, play, update, seek, end, drawPeaks};
+    }
+    const editorPlayer = createTransport(180);
+    const filmPlayer = createTransport(96);
+    filmPlayer.transport.append(cc, expand);
+    film.append(filmPlayer.transport);
+    const players = [editorPlayer, filmPlayer];
+    body.dir = 'ltr';
+    const sheet = element('div','sample-sheet');
+    sheet.append(element('div', 'ut-clean-label', 'English transcript'),
+      element('div', 'ut-clean-label', 'Kurdish Sorani'));
+
+    const rows = recordings[0].lines.map((_, index) => {
       const row = element('button', 'ut-clean-row');
       row.type = 'button';
       row.setAttribute('aria-pressed', String(index === 0));
-      const avatar = element('span', `ut-clean-avatar is-${'abc'[index]}`, `S${index + 1}`);
-      avatar.setAttribute('aria-hidden', 'true');
       const content = element('span', 'ut-preview-row-content');
       const meta = element('span', 'ut-preview-meta');
       meta.append(element('strong', 'ut-preview-speaker'),
-        element('span', 'ut-preview-time', time));
+        element('span', 'ut-preview-time'));
       content.append(meta, element('span', 'ut-preview-row-text'));
-      row.append(avatar, content);
+      row.append(content);
       row.addEventListener('click', () => selectLine(index));
-      transcript.append(row);
       return row;
     });
 
-    const translationRows = times.map(() => {
-      const item = element('div', 'ut-clean-ckb-item');
+    const translationRows = recordings[0].lines.map((_, index) => {
+      const item = element('button', 'ut-clean-ckb-item');
+      item.type = 'button';
+      item.addEventListener('click', () => selectLine(index));
       const check = element('span', 'ut-clean-check', '✓');
       check.setAttribute('aria-hidden', 'true');
       item.append(check, element('span', 'ut-preview-translation'));
-      translatedLines.append(item);
       return item;
     });
     const footer = element('div', 'ut-clean-foot');
@@ -326,18 +450,110 @@
       chip.addEventListener('click', () => exportSample(format));
       footer.append(chip);
     }
-    translations.append(translatedLines, footer);
 
-    function selectLine(index) {
+    let frame, origin, currentTime = 0, activeCue = -1;
+    const narration = new Audio();
+    let sourceVersion = 0, audioReady = false;
+    // WebKit can reject blob: audio. Set the real URL before the first user gesture.
+    async function loadVoice(name) {
+      const version = ++sourceVersion;
+      narration.src = `assets/${name}.mp3${name === 'summit' ? '?v=pauses1' : ''}`;
+      audioReady = true;
+      if (!window.OfflineAudioContext) return;
+      try {
+        const response = await fetch(narration.src);
+        if (!response.ok) return;
+        // Decode once per selection, without blocking playback or opening an audio device.
+        const decoder = new OfflineAudioContext(1, 1, 16000);
+        const decoded = await decoder.decodeAudioData(await response.arrayBuffer());
+        if (version === sourceVersion) players.forEach(player => player.drawPeaks(decoded.getChannelData(0)));
+      } catch (error) {
+        console.warn('[Hero] Waveform decoding failed:', error);
+      }
+    }
+    function startVoice() {
+      if (Math.abs(narration.currentTime - currentTime) > .001) narration.currentTime = currentTime;
+      narration.play().catch(error => {
+        if (!frame || !narration.paused) return;
+        console.warn(`[Hero] Narration play() rejected: ${error.name}: ${error.message}`);
+        audioReady = false;
+        origin = performance.now() - currentTime*1000;
+      });
+    }
+    function seekTo(seconds) {
+      origin = performance.now() - seconds*1000;
+      if (audioReady) narration.currentTime = seconds;
+      renderTime(seconds);
+      reel.update(seconds, Boolean(frame), true);
+    }
+    function setPlaying(on) {
+      film.classList.toggle('running', on);
+      players.forEach(({play}) => {
+        play.classList.toggle('playing', on);
+        play.setAttribute('aria-label', on ? 'Pause subtitle preview' : 'Play subtitle preview');
+      });
+    }
+    function stop() {
+      narration.pause();
+      if (frame && audioReady && !narration.ended) renderTime(Math.min(duration, narration.currentTime));
+      cancelAnimationFrame(frame);
+      frame = null;
+      reel.update(currentTime, false, true);
+      setPlaying(false);
+    }
+    function renderTime(seconds) {
+      currentTime = seconds;
+      const label = `00:${String(Math.floor(seconds)).padStart(2,'0')}`;
+      players.forEach(player => player.update(seconds,label));
+      const index = Math.min(rows.length - 1, times.findLastIndex(start => seconds >= start));
+      if (activeCue !== index) selectLine(index, false);
+    }
+    function tick(now) {
+      if (!section.getClientRects().length) return stop();
+      const elapsed = audioReady ? narration.currentTime : (now-origin)/1000;
+      const seconds = narration.ended && audioReady ? duration : Math.max(0, Math.min(duration, elapsed));
+      renderTime(seconds);
+      if (seconds === duration) return stop();
+      reel.update(seconds, !audioReady || (!narration.seeking && narration.readyState >= 3));
+      frame = requestAnimationFrame(tick);
+    }
+    function togglePlayback() {
+      if (frame) return stop();
+      renderTime(currentTime % duration);
+      origin = performance.now() - currentTime * 1000;
+      if (audioReady) startVoice();
+      reel.update(currentTime, true, true);
+      setPlaying(true);
+      frame = requestAnimationFrame(tick);
+    }
+    function selectLine(index, jump = true) {
+      activeCue = index;
+      const line = recordings[activeRecording].lines[index];
+      showScene(line);
+      if (jump) {
+        seekTo(times[index]);
+      }
       rows.forEach((row, current) => {
         row.classList.toggle('is-active', current === index);
         row.setAttribute('aria-pressed', String(current === index));
         translationRows[current].classList.toggle('is-active', current === index);
+        translationRows[current].setAttribute('aria-pressed', String(current === index));
       });
     }
 
     function selectRecording(index) {
+      stop();
       activeRecording = index;
+      times = recordings[index].times;
+      duration = times.at(-1);
+      players.forEach(({seek, end}) => {
+        seek.max = duration;
+        end.textContent = clockText(duration);
+      });
+      rows.forEach((row, i) => {
+        row.querySelector('.ut-preview-time').textContent = clockText(times[i]) + times[i].toFixed(3).slice(-4);
+      });
+      loadVoice(recordings[index].audio);
       filename.textContent = recordings[index].file;
       tabButtons.forEach((button, current) => {
         button.classList.toggle('is-active', current === index);
@@ -348,143 +564,59 @@
         rows[current].querySelector('.ut-preview-row-text').textContent = line.en;
         translationRows[current].querySelector('.ut-preview-translation').textContent = line.ckb;
       });
-      selectLine(0);
+      selectLine(0, false);
+      renderTime(0);
+      reel.preview();
     }
 
     function exportSample(format) {
-      const lines = recordings[activeRecording].lines;
-      const timestamp = (seconds, separator) => `00:00:${String(seconds).padStart(2, '0')}${separator}000`;
+      const lines = recordings[activeRecording].lines.map(line => ({
+        ...line, ckb: `\u2067${line.ckb.trim()}\u2069`,
+      }));
+      const timestamp = (seconds, separator) => '00:' + clockText(seconds) + separator + seconds.toFixed(3).slice(-3);
       const cues = lines.map((line, index) => {
-        const time = `${timestamp(index * 6, format === 'SRT' ? ',' : '.')} --> ${timestamp((index + 1) * 6, format === 'SRT' ? ',' : '.')}`;
+        const time = `${timestamp(times[index], format === 'SRT' ? ',' : '.')} --> ${timestamp(times[index + 1], format === 'SRT' ? ',' : '.')}`;
         return `${format === 'SRT' ? `${index + 1}\n` : ''}${time}\n${line.ckb}\n`;
       }).join('\n');
       const content = format === 'JSON'
         ? JSON.stringify(lines.map((line, index) => ({
-          start: index * 6, end: (index + 1) * 6,
+          start: times[index], end: times[index + 1],
           speaker: line.name, english: line.en, sorani: line.ckb,
         })), null, 2)
         : format === 'TXT'
           ? lines.map(line => line.ckb).join('\n')
           : format === 'VTT' ? `WEBVTT\n\n${cues}` : cues;
-      const blob = new Blob([format === 'SRT' ? '\uFEFF' : '', content],
-        { type: format === 'JSON' ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8' });
+      const type = { JSON: 'application/json', VTT: 'text/vtt', SRT: 'application/x-subrip', TXT: 'text/plain' }[format];
+      const blob = new Blob(['\uFEFF', content], { type: `${type};charset=utf-8` });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${recordings[activeRecording].file.replace(/\.mp3$/i, '')}.${format.toLowerCase()}`;
+      link.download = `${recordings[activeRecording].file.replace(/\.mp[34]$/i, '')}.${format.toLowerCase()}`;
       document.body.append(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    body.append(transcript, translations);
-    card.append(top, body);
+    // Keep cue pairs adjacent for screen readers and narrow, single-column displays.
+    rows.forEach((row, index) => {
+      const translation = translationRows[index];
+      translation.dir = 'rtl';
+      translation.lang = 'ckb';
+      sheet.append(row, translation);
+    });
+    body.append(sheet, footer);
+    card.append(top, editorPlayer.transport, body);
     section.append(card);
-    bridge.after(section);
-    bridge.closest('#view-home').classList.add('ut-has-preview');
+    strip.after(section);
+
     selectRecording(0);
-  }
-
-  function startBridge() {
-    const badge = document.querySelector('#view-home .ut-bridge-badge');
-    if (!badge || badge.querySelector('.ut-connector-line')) return;
-    const connector = document.createElement('span');
-    connector.className = 'ut-connector-line';
-    badge.append(connector);
-  }
-
-  function startBeam() {
-    const home = document.getElementById('view-home');
-    const dividers = home?.querySelectorAll(':scope > .ut-section:not(#home-features)');
-    if (!dividers?.length) return;
-    const connector = home.querySelector('.ut-connector-line');
-    const cta = home.querySelector('.ut-bottom-dark');
-    let target = window.scrollY;
-    let current = target;
-    let frame = 0;
-
-    function update() {
-      frame = 0;
-      target = window.scrollY;
-      if (media?.matches || !home.classList.contains('is-active')) {
-        current = target;
-        return;
-      }
-      // Cap large navigation jumps so the beam never lags a whole section behind.
-      if (Math.abs(target - current) > 160) {
-        current = target - Math.sign(target - current) * 160;
-      }
-      current += (target - current) * 0.08;
-      if (Math.abs(target - current) < 0.2) current = target;
-      const lag = target - current;
-      const beamWidth = Math.max(120, Math.min(320, window.innerWidth * 0.24));
-      const start = window.innerHeight * 0.88;
-      const span = window.innerHeight * 1.3;
-      for (const divider of dividers) {
-        const rect = divider.getBoundingClientRect();
-        const smoothedTop = rect.top + lag;
-        const progress = Math.max(0, Math.min(1, (start - smoothedTop) / span));
-        const x = -beamWidth + (rect.width + beamWidth) * progress;
-        const glow = Math.sin(Math.PI * progress) * 0.85;
-        divider.style.setProperty('--ut-beam-shift', `${Math.round(x)}px`);
-        divider.style.setProperty('--ut-beam-opacity', glow.toFixed(3));
-      }
-      connector?.style.setProperty('--ut-beam-shift', `${Math.max(-3, Math.min(3, lag * 0.025)).toFixed(2)}px`);
-      cta?.style.setProperty('--ut-beam-shift', `${Math.max(-16, Math.min(16, lag * 0.08)).toFixed(2)}px`);
-      if (current !== target) frame = requestAnimationFrame(update);
-    }
-
-    function scheduleUpdate() {
-      target = window.scrollY;
-      if (!frame) frame = requestAnimationFrame(update);
-    }
-
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate);
-    media?.addEventListener?.('change', scheduleUpdate);
-    new MutationObserver(scheduleUpdate).observe(home, { attributes: true, attributeFilter: ['class'] });
-    document.documentElement.classList.add('ut-test-beam-ready');
-    scheduleUpdate();
+    window.addEventListener('pagehide', stop);
   }
 
   function start() {
     startAuthEnhancement();
     startPreview();
-    startBridge();
-    startBeam();
-    if (media?.matches) return;
-    if (typeof IntersectionObserver === 'undefined') return;
-    const cards = document.querySelectorAll(
-      '#view-home .ut-stat-card, #view-home .ut-section .ut-card, ' +
-      '#view-home .ut-price-card, #view-home .ut-faq'
-    );
-    if (!cards.length) return;
-
-    const observer = new IntersectionObserver((entries, self) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('is-visible');
-        self.unobserve(entry.target);
-      }
-    }, { threshold: 0.07, rootMargin: '0px 0px -4% 0px' });
-
-    for (const card of cards) {
-      card.classList.add('ut-test-reveal');
-      const rect = card.getBoundingClientRect();
-      if (rect.width && rect.height && rect.top < window.innerHeight * 0.9 && rect.bottom > 0) {
-        card.classList.add('is-visible');
-      } else {
-        observer.observe(card);
-      }
-    }
-    document.documentElement.classList.add('ut-test-motion-ready');
-
-    media?.addEventListener?.('change', (event) => {
-      if (!event.matches) return;
-      observer.disconnect();
-      cards.forEach((card) => card.classList.add('is-visible'));
-    });
   }
 
   if (document.readyState === 'loading') {

@@ -47,7 +47,8 @@ ADMIN_EMAIL=admin@kurdsub.local
 ADMIN_PASSWORD=$(openssl rand -hex 24)
 SESSION_SECRET=$(openssl rand -hex 32)
 WORKER_API_TOKEN=$(openssl rand -hex 32)
-WHISPER_MODEL=base
+WHISPER_MODEL=small.en
+NLLB_VARIANT=1.3b
 WHISPER_LOCAL_ONLY=true
 NLLB_LOCAL_ONLY=true
 NLLB_ALLOW_TRANSFORMERS_FALLBACK=false
@@ -62,7 +63,7 @@ npm run build
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install --no-cache-dir -r requirements.txt
-runuser -u undertone -- env HF_HOME="$root/models/hf-cache" "$root/.venv/bin/python" "$root/scripts/download_models.py" --whisper-model base
+runuser -u undertone -- env HF_HOME="$root/models/hf-cache" "$root/.venv/bin/python" "$root/scripts/download_models.py"
 runuser -u undertone -- env HF_HOME="$root/models/hf-cache" HF_HUB_OFFLINE=1 NLLB_ALLOW_TRANSFORMERS_FALLBACK=false "$root/.venv/bin/python" "$root/scripts/selftest.py"
 for name in worker web; do
   if [[ $name == worker ]]; then

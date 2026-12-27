@@ -21,7 +21,7 @@ subtitle overlays and exported with subtitles permanently burned into an MP4.
 | `undertone-web` (`scripts/serve.mjs dist`) | `0.0.0.0:4173` | Studio, `/admin`, APIs, uploads, exports |
 | `undertone-worker` (`uvicorn app.worker:app`) | `127.0.0.1:8000` | Single-job FIFO, Whisper + NLLB, burn-in export, token-protected |
 | Data | `/opt/undertone/data` | Users, sessions, jobs, projects, originals |
-| Models | `/opt/undertone/models` | faster-whisper `base` (or `small`) + NLLB-200 600M INT8 CT2 (optional 1.3B) |
+| Models | `/opt/undertone/models` | faster-whisper `small.en` + NLLB-200 distilled 1.3B INT8 CT2 |
 | Fonts | `/opt/undertone/assets/fonts` | Bundled `Noto Sans Arabic` and `Vazirmatn` Regular/Bold TTFs for previews and burn-in |
 | Secrets | `/opt/undertone/.env` | `chmod 600`, read by systemd as root |
 
@@ -41,12 +41,11 @@ subtitle overlays and exported with subtitles permanently burned into an MP4.
 2. Node streams the upload to the local worker and records ownership for the signed-in user.
 3. The worker normalizes audio with FFmpeg to 16 kHz mono `pcm_s16le` WAV. For video inputs,
    FFmpeg extracts the audio track (`-vn`), while the original video stays untouched in the
-   job's upload directory. faster-whisper (default `base`; `small` can be selected in Admin →
-   Models or via `WHISPER_MODEL`) runs on CPU with INT8, VAD (`vad_filter=True`), `beam_size=5`,
-   and `condition_on_previous_text=False` in bounded two-minute windows. Open sentence
-   fragments are merged before translation, and NLLB-200 (`facebook/nllb-200-distilled-600m`
-   by default, or the selectable 1.3B model, CT2 INT8) translates whole `eng_Latn` →
-   `ckb_Arab` sentences with `num_beams=5` and `no_repeat_ngram_size=3`.
+   job's upload directory. English-only `small.en` runs on CPU with INT8, VAD, beam 3
+   and word timestamps. Windows end near a quiet point after 110–120 seconds.
+   Cues split at sentence boundaries and pauses, targeting at most 7 seconds and
+   100 English characters. NLLB-200 distilled 1.3B translates `eng_Latn` → `ckb_Arab`
+   in batches of eight with beam 3 and no-repeat trigram blocking.
 4. A post-processing pass (`app/sorani_postprocess.py`) normalizes Sorani orthography
    (`ي→ی`, `ك→ک`, `ه→ە` word-finally), strips bidi marks and extra whitespace, and enforces
    the project glossary merged from admin and user terms. The completed job becomes an editable
@@ -86,11 +85,8 @@ video remains linked to the saved project until the project/job is deleted.
 
 ### Local accuracy and glossary
 
-- faster-whisper defaults to `base` with VAD, beam search 5, and no condition-on-previous-text
-  drift; `small` can be loaded instead from Admin → Models (the active model selection is
-  persisted and restored on worker restart).
-- NLLB-200 600M INT8 is the default translator. NLLB-200 1.3B INT8 can be loaded alongside it
-  from Admin → Models; both use beam search 5 and no-repeat trigram blocking.
+- Admin → Models persists selections across restarts, overriding environment defaults.
+  One speech model and one translator are kept in memory. Both use four CPU threads by default.
 - Open sentence fragments (for example cues without terminal punctuation that are close
   together) are merged before translation so NLLB sees whole sentences instead of chopped
   captions.
@@ -98,7 +94,7 @@ video remains linked to the saved project until the project/job is deleted.
   - Unicode compatibility normalization, Arabic `ي`/`ى` → Sorani `ی`, Arabic `ك` → `ک`,
     `ة`/`ۀ` and final `ه` → `ە`, and removal of Arabic diacritics/harakat, Quranic marks
     and tatweel; Arabic presentation-form letters fold through the same map.
-  - Strips bidi/zero-width controls (`U+200B`–`U+200F`, `U+202A`–`U+202E`, `U+2060`–`U+206F`,
+  - Preserves ZWNJ (`U+200C`) and strips bidi/zero-width controls (`U+200B`, `U+200D`–`U+200F`, `U+202A`–`U+202E`, `U+2060`–`U+206F`,
     BOM, ALM), NLLB token/language artifacts (`<unk>`, `<s>`, `</s>`, `<pad>`, `<0x..>`,
     `<2xx>`, `eng_Latn`, `ckb_Arab`, `arb_Arab`), collapses whitespace, and removes
     repeated sentences, repeated token loops and runaway NLLB decoding loops while preserving
@@ -119,20 +115,19 @@ video remains linked to the saved project until the project/job is deleted.
   the merged list to the worker as the `kurdsub_glossary` multipart field, and the worker
   clears it from the job record after translation.
 
-### Installing NLLB-200 1.3B (optional)
+### Installing and checking the CPU models
 
-The installer only downloads and converts the 600M model. On a host with enough disk, RAM,
-and swap (the installer provisions 4 GB swap when needed), fetch and convert 1.3B once:
+For an existing deployment, download the new defaults once as the worker user.
+The pinned OpenNMT INT8 conversion avoids loading full-precision weights during setup:
 
 ```bash
-sudo -u undertone /opt/undertone/.venv/bin/python /opt/undertone/scripts/download_models.py \
-  --skip-whisper --nllb-model 1.3b
+sudo -u undertone /opt/undertone/.venv/bin/python /opt/undertone/scripts/download_models.py --whisper-model small.en --nllb-model 1.3b
 ```
 
-The model is written to `/opt/undertone/models/nllb-200-distilled-1.3b-int8` (about 2.6 GB).
-Reload Admin → Models and load/select **NLLB-200 Distilled 1.3B (INT8 CT2)**. The selection is
-saved in the worker model state and restored on restart. If 1.3B does not fit in memory, switch
-back to 600M; only the selected translation model stays loaded.
+Update old `.env` overrides and restart, or select both models in Admin → Models.
+For lower memory use, install `--whisper-model base --nllb-model 600m` and select those.
+Run `python -X utf8 scripts/benchmark_cpu.py` with `httpx` installed to verify the offline
+worker, cue timings and all four text exports using the bundled recordings.
 
 ### Optional external refinement
 
@@ -198,7 +193,7 @@ The installer:
   `ADMIN_PASSWORD`, `SESSION_SECRET`, and `WORKER_API_TOKEN`;
 - installs npm dependencies, builds `dist/` (including `dist/assets/fonts/`), creates `.venv`,
   and installs pinned Python packages;
-- downloads the Whisper `base` model and converts NLLB-200 600M to CTranslate2 INT8 (the only online step);
+- downloads Whisper `small.en` and pre-quantized NLLB-200 1.3B;
 - runs `scripts/selftest.py` (model load/translation, Sorani normalization/sentence merge/glossary,
   BOM/RTL exports, bundled fonts, and default + styled ASS burn-in checks);
 - writes and enables `undertone-worker.service` and `undertone-web.service`;
@@ -275,7 +270,7 @@ admin choices in Settings are preserved.
   global announcement, the optional **Allow manual external subtitle refinement** toggle
   (disabled until `SUBTITLE_REFINE_API_KEY` and `SUBTITLE_REFINE_MODEL` are set on the web
   server), and read-only worker model status.
-- AI Models: download, load/unload, and remove local Whisper (`tiny`/`base`/`small`) and NLLB
+- AI Models: download, load/unload, and remove local Whisper (`tiny`/`base`/`small`/`small.en`) and NLLB
   (`nllb-600m`/`nllb-1.3b`) models. The active selection persists across restarts.
 - Users: inspect accounts and change plans.
 - Files and Jobs: inspect stored originals and jobs; retry/cancel jobs; delete files (which also
@@ -326,7 +321,9 @@ the web tier, and `npm run build` to regenerate `dist/`.
 | `SESSION_SECRET` | generated | HMAC key used to mint session tokens |
 | `WORKER_URL` | `http://127.0.0.1:8000` | Private worker address |
 | `WORKER_API_TOKEN` | generated | Shared Node ↔ worker token |
-| `WHISPER_MODEL` | `base` | Default faster-whisper model (`tiny`, `base`, or `small`); VAD, beam 5, and no previous-text conditioning are used |
+| `WHISPER_MODEL` | `small.en` | English-only faster-whisper with VAD and no previous-text conditioning |
+| `NLLB_VARIANT` | `1.3b` | Distilled CT2 INT8 translator (`1.3b` or `600m`) |
+| `WHISPER_BEAM_SIZE`, `NLLB_BEAM_SIZE` | `3` | Independent speech and translation beam widths |
 | `MAX_UPLOAD_MB` | `4096` | Worker hard cap; the Admin Panel limit must not exceed it |
 | `HF_HOME` | `/opt/undertone/models/hf-cache` | Hugging Face cache directory |
 | `UNDERTONE_DATA_DIR` | `/opt/undertone/data` | JSON database, sessions, stored uploads |
@@ -341,7 +338,7 @@ the web tier, and `npm run build` to regenerate `dist/`.
 | `SUBTITLE_REFINE_API_URL` | `https://api.openai.com/v1/chat/completions` | Optional HTTPS OpenAI-compatible chat/completions endpoint |
 
 Worker-only paths default under `/opt/undertone`: `worker_data/` (job store and uploads) and
-`models/` (Whisper model, `nllb-200-distilled-600m-int8/`, optional `nllb-200-distilled-1.3b-int8/`).
+`models/` (Whisper model, `nllb-200-distilled-1.3b-int8/`, optional `nllb-200-distilled-600m-int8/`).
 Both directories belong to the `undertone` service account.
 
 ## Reverse proxy and TLS
@@ -407,9 +404,8 @@ uploaded originals, including stored videos). Models and `dist/` can be regenera
   the FFmpeg build includes libass (`ffmpeg -filters | grep ass`), and that
   `assets/fonts/NotoSansArabic-Bold.ttf` and `assets/fonts/Vazirmatn-Bold.ttf` are readable by
   the `undertone` user.
-- A 1.3B NLLB model needs roughly 2.6 GB on disk and extra RAM when loaded; if the worker runs
-  out of memory, switch back to `nllb-600m` in Admin → Models. The 1.3B runtime is optional
-  and is not downloaded by the installer.
+- The 1.3B INT8 model needs roughly 1.4 GB on disk. If the worker runs
+  out of memory, switch to `nllb-600m` in Admin → Models.
 - **Refine with AI** is missing in Studio: confirm `SUBTITLE_REFINE_API_KEY` and
   `SUBTITLE_REFINE_MODEL` are set for `undertone-web`, restart it, then enable the toggle in
   Admin → Settings. A `503 REFINEMENT_CONFIG` means `SUBTITLE_REFINE_API_URL` is not HTTPS;

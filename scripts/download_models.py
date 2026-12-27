@@ -39,12 +39,17 @@ def download_whisper(model_name: str) -> None:
     LOG.info("faster-whisper model is ready.")
 
 
-def prepare_nllb(force: bool = False, variant: str = "600m") -> None:
+def prepare_nllb(force: bool = False, variant: str = settings.nllb_variant) -> None:
+    output_dir = settings.nllb_dir(variant)
+    repo = settings.nllb_hf_model if variant == settings.nllb_variant else f"facebook/nllb-200-distilled-{variant.upper()}"
+    if repo == "facebook/nllb-200-distilled-1.3B":
+        from app.model_manager import download_quantized_nllb
+        LOG.info("Installing pre-quantized NLLB-200 1.3B INT8 in %s", output_dir)
+        download_quantized_nllb(output_dir, force)
+        return
     from ctranslate2.converters import TransformersConverter
     from transformers import AutoTokenizer
 
-    output_dir = settings.nllb_ct2_dir if variant == "600m" else settings.models_dir / "nllb-200-distilled-1.3b-int8"
-    repo = settings.nllb_hf_model if variant == "600m" else "facebook/nllb-200-distilled-1.3B"
     model_bin = output_dir / "model.bin"
     # A complete 600M INT8 CT2 model is hundreds of MB. A tiny model.bin means a
     # previous conversion was interrupted, so force a clean reconversion.
@@ -80,11 +85,11 @@ def prepare_nllb(force: bool = False, variant: str = "600m") -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Prepare KurdSub CPU models")
-    parser.add_argument("--whisper-model", default=settings.whisper_model, help="tiny/base/small (default from env)")
+    parser.add_argument("--whisper-model", default=settings.whisper_model, help="tiny/base/small/small.en (default from env)")
     parser.add_argument("--force", action="store_true", help="Reconvert NLLB even if model.bin exists")
     parser.add_argument("--skip-whisper", action="store_true")
     parser.add_argument("--skip-nllb", action="store_true")
-    parser.add_argument("--nllb-model", choices=("600m", "1.3b"), default="600m")
+    parser.add_argument("--nllb-model", choices=("600m", "1.3b"), default=settings.nllb_variant)
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")

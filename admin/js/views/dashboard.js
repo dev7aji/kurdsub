@@ -45,7 +45,7 @@ function renderDashboardContent(container, data, ctx) {
     <div class="admin-view-head">
       <div>
         <h2 class="admin-view-title">Operations overview</h2>
-        <p class="admin-view-sub">Live snapshot of KurdSub users, 14-day Free Trials, translation jobs, local worker health, and recent activity.</p>
+        <p class="admin-view-sub">Check the queue, worker status and recent account activity.</p>
       </div>
       <div class="admin-view-actions">
         <a class="admin-btn admin-btn-primary admin-btn-sm" href="/admin/jobs" data-link>${icon('jobs', 15)} Open job queue</a>

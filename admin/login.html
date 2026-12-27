@@ -12,8 +12,6 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
 
-
-
   <link rel="stylesheet" href="/css/styles.css" />
   <link rel="stylesheet" href="/admin/css/admin.css" />
 </head>
@@ -39,32 +37,9 @@
       </div>
 
       <div class="admin-login-hero">
-        <h1>KurdSub operator console</h1>
-        <p>Manage users and 14-day trials, monitor translation jobs and local workers, tune Whisper &amp; NLLB-200 presets, curate the Kurdish Sorani glossary, and review security logs.</p>
-        <div class="admin-login-wave" aria-hidden="true" hidden>
-          <i style="height: 30%;"></i><i style="height: 62%;"></i><i style="height: 44%;"></i>
-          <i style="height: 86%;"></i><i style="height: 58%;"></i><i style="height: 100%;"></i>
-          <i style="height: 70%;"></i><i style="height: 38%;"></i><i style="height: 78%;"></i>
-          <i style="height: 50%;"></i><i style="height: 92%;"></i><i style="height: 34%;"></i>
-          <i style="height: 66%;"></i><i style="height: 42%;"></i><i style="height: 74%;"></i>
-          <i style="height: 28%;"></i>
-        </div>
+        <h1>Administration</h1>
+        <p>Manage accounts, review translation jobs and check server activity.</p>
       </div>
-
-      <ul class="admin-login-points">
-        <li>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          Role-based access for admin &amp; super_admin
-        </li>
-        <li>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          Idle session auto-lock &amp; full audit trail
-        </li>
-        <li>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          Self-hosted data — no third-party trackers
-        </li>
-      </ul>
 
       <p class="admin-login-copyright">&copy; 2026 KurdSub. Internal use only.</p>
     </section>
@@ -76,13 +51,13 @@
 
         <div>
           <h2>Admin sign in</h2>
-          <p class="admin-login-sub">Restricted access. Use your KurdSub admin credentials to continue.</p>
+          <p class="admin-login-sub">Use your administrator account.</p>
         </div>
 
         <form id="admin-login-form" novalidate>
           <div class="admin-field">
             <label class="admin-field-label" for="login-email">Email address</label>
-            <input id="login-email" name="email" type="email" class="admin-input" placeholder="admin@your-domain.com" autocomplete="username" required />
+            <input id="login-email" name="email" type="email" class="admin-input" autocomplete="username" required />
           </div>
           <div class="admin-field" style="margin-top: 14px;">
             <label class="admin-field-label" for="login-password">Password</label>
@@ -92,7 +67,7 @@
             </div>
           </div>
           <button type="submit" id="login-submit-btn" class="admin-btn admin-btn-primary admin-btn-full" style="margin-top: 18px;">
-            <span id="login-submit-label">Sign in to Admin Console</span>
+            <span id="login-submit-label">Sign in</span>
           </button>
         </form>
 

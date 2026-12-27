@@ -182,7 +182,7 @@ export async function render(container, ctx) {
     <div class="admin-view-head">
       <div>
         <h2 class="admin-view-title">Kurdish Sorani Glossary &amp; Quality Control</h2>
-        <p class="admin-view-sub">Manage custom English → Kurdish Sorani (<span class="admin-mono">ckb_Arab</span>) technical terms and brand names used by the translation worker. Export or import as JSON.</p>
+        <p class="admin-view-sub">Set Sorani spellings for names and recurring terms.</p>
       </div>
       <div class="admin-view-actions">
         <button type="button" class="admin-btn admin-btn-primary admin-btn-sm" id="glossary-add-btn">${icon('plus', 14)} Add term</button>

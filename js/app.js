@@ -50,7 +50,6 @@ const state = {
   authMode: 'login',
   currentUser: null,
   confirmCallback: null,
-  isScrubbing: false,
   maintenanceMode: false,
   runtimeMaxFileSizeMb: null,
   runtimeAllowedExtensions: null,
@@ -203,11 +202,25 @@ function parseTimestamp(str) {
 
 /* ================= NAVIGATION ================= */
 const STUDIO_VIEWS = ['home', 'upload', 'workspace', 'projects', 'settings'];
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+function sessionValue(key, value) {
+  try {
+    if (value === undefined) return sessionStorage.getItem(key);
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, String(value));
+  } catch { /* Private browsing can disable storage. */ }
+}
+
+// Wait for the saved project's rows to exist before restoring a deep offset.
+let navigationVersion = 0;
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+function rememberPosition() {
+  if (navigationVersion) sessionValue(`ut_scroll_${state.currentView}`, window.scrollY);
+}
+window.addEventListener('pagehide', rememberPosition);
 
 function viewFromHash() {
-  let storedView = '';
-  try { storedView = sessionStorage.getItem('ut_active_view') || ''; } catch (e) { /* storage may be unavailable */ }
-  const view = window.location.hash.replace('#', '') || storedView;
+  const view = window.location.hash.slice(1) || sessionValue('ut_active_view');
   return STUDIO_VIEWS.includes(view) ? view : 'home';
 }
 
@@ -224,8 +237,12 @@ function navigateTo(view, { instant = false, fromHistory = false, preserveScroll
     // Keep an entry for Back/Forward; replaceState below normalizes its hash.
     history.pushState(null, '', '#' + view);
   }
+  if (view !== state.currentView) rememberPosition();
+  const version = ++navigationVersion;
+  const offset = fromHistory ? Number(sessionValue(`ut_scroll_${view}`)) || 0 : 0;
+  let ready;
   history.replaceState(null, '', '#' + view);
-  try { sessionStorage.setItem('ut_active_view', view); } catch (e) { /* URL remains the source of truth */ }
+  sessionValue('ut_active_view', view);
   state.currentView = view;
   document.title = view === 'settings'
     ? 'Account & Settings | KurdSub'
@@ -235,25 +252,37 @@ function navigateTo(view, { instant = false, fromHistory = false, preserveScroll
   });
   document.querySelectorAll('[data-nav]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.nav === view);
+    if (btn.dataset.nav === view) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
-  if (view === 'projects') refreshProjects().catch(reportStudioError);
+  if (view === 'projects') ready = refreshProjects().catch(reportStudioError);
   if (view === 'workspace' && !state.currentProjectId && state.currentUser) {
-    refreshProjects().then(() => {
-      if (state.currentView === 'workspace' && !state.currentProjectId && state.projects[0]) {
-        openProject(state.projects[0].id, { preserveScroll });
+    ready = refreshProjects().then(() => {
+      if (version === navigationVersion && !state.currentProjectId && state.projects[0]) {
+        const saved = sessionValue(`ut_project_${state.currentUser.id}`);
+        const project = state.projects.find(p => p.id === saved) || state.projects[0];
+        openProject(project.id, { alreadyHere: true });
       }
     }).catch(reportStudioError);
   }
   if (view === 'settings') {
     renderSettings();
-    loadTranslationGlossary().catch(reportStudioError);
+    ready = loadTranslationGlossary().catch(reportStudioError);
   }
   if (view === 'workspace') {
     renderScrubberBars();
     renderSegments();
     updatePlayerUI();
   }
-  if (!preserveScroll) window.scrollTo({ top: 0, behavior: instant ? 'instant' : 'smooth' });
+  if (fromHistory) {
+    const startY = window.scrollY;
+    Promise.all([ready, document.fonts.ready]).then(() => {
+      if (version !== navigationVersion || window.scrollY !== startY || startY === offset) return;
+      document.scrollingElement.scrollTo({ top: offset, behavior: 'instant' });
+    });
+  } else if (!preserveScroll) {
+    window.scrollTo({ top: 0, behavior: instant || motionPreference.matches ? 'instant' : 'smooth' });
+  }
 }
 
 function syncViewFromHash() {
@@ -262,14 +291,10 @@ function syncViewFromHash() {
 }
 
 function goToHomeSection(sectionId) {
-  if (state.currentView !== 'home') {
-    navigateTo('home');
-    setTimeout(() => {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 120);
-  } else {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  if (state.currentView !== 'home') navigateTo('home', { preserveScroll: true });
+  document.getElementById(sectionId)?.scrollIntoView({
+    behavior: motionPreference.matches ? 'instant' : 'smooth', block: 'start',
+  });
 }
 
 function toggleMobileMenu(force) {
@@ -281,89 +306,8 @@ function toggleMobileMenu(force) {
   if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
-/* ================= HERO & CTA WAVEFORMS ================= */
-function buildHeroWaveform() {
-  const container = document.getElementById('hero-waveform');
-  if (!container) return;
-  let html = '';
-  for (let i = 0; i < 64; i++) {
-    const h = 18 + Math.round(Math.abs(Math.sin(i * 0.28)) * 68 + ((i * 13) % 14));
-    const delay = ((i % 12) * -0.25).toFixed(2);
-    const dur = (2.8 + (i % 5) * 0.35).toFixed(2);
-    html += `<span class="ut-wave-bar" style="height:${h}%;animation-delay:${delay}s;animation-duration:${dur}s;"></span>`;
-  }
-  container.innerHTML = html;
-}
 
-function initCtaWaveCanvas() {
-  const canvas = document.getElementById('cta-wave-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
-  let width = 0;
-  let height = 0;
-  let dpr = 1;
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function resize() {
-    const rect = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = Math.max(320, Math.floor(rect.width || window.innerWidth));
-    height = Math.max(260, Math.floor(rect.height || 400));
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  resize();
-  window.addEventListener('resize', resize);
-
-  let phase = 0;
-  function drawFrame() {
-    ctx.clearRect(0, 0, width, height);
-
-    const colSpacing = 11;
-    const rowSpacing = 11;
-    const barW = 2;
-    const barH = 7;
-    const cols = Math.ceil(width / colSpacing);
-    const rows = Math.ceil(height / rowSpacing);
-
-    for (let c = 0; c < cols; c++) {
-      const nx = c / Math.max(1, cols - 1);
-      // Smooth multi-harmonic moving wave envelope
-      const wave1 = Math.sin(nx * 10.5 - phase * 1.15) * 0.5 + 0.5;
-      const wave2 = Math.sin(nx * 23.0 + phase * 0.72) * 0.5 + 0.5;
-      const wave3 = Math.cos(nx * 5.2 - phase * 0.45) * 0.5 + 0.5;
-      const envelope = (wave1 * 0.48 + wave2 * 0.34 + wave3 * 0.18);
-
-      // Active rows hang down from the top like the reference animated audio matrix
-      const activeRows = Math.floor(2 + envelope * (rows * 0.62));
-      const x = c * colSpacing + 4;
-
-      for (let r = 0; r < activeRows; r++) {
-        const ny = r / Math.max(1, rows);
-        const depthFade = 1 - (r / Math.max(1, activeRows));
-        const sparkle = (Math.sin(c * 1.9 + r * 0.8 + phase * 2.1) * 0.5 + 0.5);
-        const alpha = Math.max(0.08, Math.min(0.95, (0.28 + depthFade * 0.56 + sparkle * 0.18) * (1 - ny * 0.45)));
-
-        // Bright crisp white near top fading to soft sky blue
-        const blueBoost = Math.round(215 + depthFade * 40);
-        ctx.fillStyle = `rgba(${blueBoost}, ${Math.round(235 + depthFade * 20)}, 255, ${alpha.toFixed(3)})`;
-        ctx.fillRect(x, r * rowSpacing + 3, barW, barH);
-      }
-    }
-
-    if (!reduceMotion) {
-      phase += 0.022;
-      requestAnimationFrame(drawFrame);
-    }
-  }
-
-  drawFrame();
-}
-
+/* Upload processing */
 let resizeDropWave = () => {};
 function initDropWaveCanvas() {
   const overlay = document.getElementById('drop-processing-overlay');
@@ -372,17 +316,13 @@ function initDropWaveCanvas() {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return;
 
-  // Cyclic palette: blue -> cyan -> blue -> violet -> brief magenta -> violet -> emerald -> cyan -> blue.
+  // Loop through warm halftone inks, with a slight offset between channels.
   const COLOR_STOPS = [
-    [56, 189, 248],
-    [34, 211, 238],
-    [56, 189, 248],
-    [167, 139, 250],
-    [232, 121, 249],
-    [167, 139, 250],
-    [52, 211, 153],
-    [34, 211, 238],
-    [56, 189, 248],
+    [176, 215, 95],
+    [247, 199, 98],
+    [246, 102, 86],
+    [154, 117, 186],
+    [176, 215, 95],
   ];
   const SPRITE_CYCLE = 36;
   const SPRITE_PX = 48;
@@ -405,16 +345,20 @@ function initDropWaveCanvas() {
     sprite.width = sprite.height = SPRITE_PX;
     const sctx = sprite.getContext('2d');
     const half = SPRITE_PX / 2;
-    const grad = sctx.createRadialGradient(half, half, 0, half, half, half);
-    const [r, g, b] = rgb;
-    grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-    grad.addColorStop(0.24, `rgba(${r}, ${g}, ${b}, 0.95)`);
-    grad.addColorStop(0.38, `rgba(${r}, ${g}, ${b}, 0.62)`);
-    grad.addColorStop(0.6, `rgba(${r}, ${g}, ${b}, 0.2)`);
-    grad.addColorStop(0.82, `rgba(${r}, ${g}, ${b}, 0.045)`);
-    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-    sctx.fillStyle = grad;
-    sctx.fillRect(0, 0, SPRITE_PX, SPRITE_PX);
+    sctx.globalCompositeOperation = 'lighter';
+    rgb.forEach((value, channel) => {
+      const x = half + (channel - 1) * 3.5;
+      const y = half + (channel === 1 ? 1.8 : -1.8);
+      const ink = [0, 0, 0];
+      ink[channel] = value;
+      const grad = sctx.createRadialGradient(x, y, 0, x, y, half * .82);
+      grad.addColorStop(0, `rgba(${ink},1)`);
+      grad.addColorStop(.48, `rgba(${ink},.93)`);
+      grad.addColorStop(.7, `rgba(${ink},.25)`);
+      grad.addColorStop(1, `rgba(${ink},0)`);
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, SPRITE_PX, SPRITE_PX);
+    });
     return sprite;
   }
 
@@ -425,8 +369,6 @@ function initDropWaveCanvas() {
   let cssW = 0;
   let cssH = 0;
   let dpr = 1;
-  let bgGradient = null;
-  let bloomGradient = null;
   let phase = 0.7;
   let rafId = 0;
   let resizeRaf = 0;
@@ -436,61 +378,37 @@ function initDropWaveCanvas() {
   let reduceMotion = Boolean(motionQuery && motionQuery.matches);
 
   function drawFrame() {
-    if (!cssW || !cssH || !bgGradient) return;
+    if (!cssW || !cssH) return;
     const w = cssW;
     const h = cssH;
     const t = phase;
-    const cx = w * 0.5;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    ctx.fillStyle = bgGradient;
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = bloomGradient;
+    ctx.fillStyle = '#141416';
     ctx.fillRect(0, 0, w, h);
 
-    const cols = Math.max(24, Math.min(68, Math.round(w / 16)));
-    const rows = Math.max(14, Math.min(24, Math.round(h / 15) + 4));
-    const horizon = h * 0.2;
-    const planeH = h * 0.86;
-    const focal = 1.15;
-    const farZ = 3.6;
-    const nearZ = 0.55;
-    const farScale = focal / (focal + farZ);
-    const nearScale = focal / (focal + nearZ);
-    const energy = 1.12;
+    // Lay the mesh along a rising diagonal. Fade across the ribbon, not across the canvas.
+    const cols = Math.max(36, Math.min(124, Math.ceil(w / 8)));
+    const rows = Math.max(30, Math.min(60, Math.ceil(h / 9)));
 
     ctx.globalCompositeOperation = 'lighter';
-    for (let r = 0; r < rows; r++) {
-      const depth = r / (rows - 1);
-      const z = (1 - depth) * (farZ - nearZ) + nearZ;
-      const scale = focal / (focal + z);
-      const n = Math.max(0, Math.min(1, (scale - farScale) / (nearScale - farScale)));
-      const yBase = horizon + planeH * n;
-      const halfSpan = w * (0.19 + 0.34 * n);
-      const amp = h * (0.055 + 0.155 * n);
-
-      for (let c = 0; c < cols; c++) {
-        const nx = (c / (cols - 1)) * 2 - 1;
-        const wave = (
-          Math.sin(nx * 4.6 + t * 1.15 + z * 0.9) * 0.55 +
-          Math.sin(nx * 7.4 - t * 0.8 + z * 1.65) * 0.28 +
-          Math.cos(nx * 2.4 + z * 2.3 - t * 0.55) * 0.17
-        );
-        const x = cx + nx * halfSpan;
-        const y = yBase + wave * amp;
-        const crest = Math.max(0, Math.min(1, wave * 0.5 + 0.5));
-        const shimmer = 0.5 + 0.5 * Math.sin(nx * 9.0 + z * 5.2 + t * 1.9);
-        const edgeFade = 1 - 0.35 * Math.pow(Math.abs(nx), 2.5);
-        const alpha = Math.max(0.14, Math.min(0.95,
-          (0.24 + crest * 0.52 + shimmer * 0.16) * (0.44 + 0.56 * n) * edgeFade * energy
-        ));
-        const radius = (0.65 + 1.55 * n) * (0.85 + 0.3 * crest);
-        const size = radius * 6.5;
-        const tintPhase = nx * 0.95 + z * 0.38 + wave * 0.22 + t * 0.045 + shimmer * 0.08;
-        const idx = Math.floor(((tintPhase % 1) + 1) % 1 * SPRITE_CYCLE) % SPRITE_CYCLE;
-        ctx.globalAlpha = alpha;
+    for (let r = 1; r < rows; r++) {
+      const v = 2 * r / rows - 1;
+      const fade = Math.cos(v * Math.PI / 2) ** 2;
+      for (let c = -1; c <= cols + 1; c++) {
+        const u = c / cols;
+        const swell = Math.sin(7 * u + 2.2 * v - t * .64);
+        const fold = Math.sin(13 * u - 3.1 * v + t * .48);
+        const x = u * w + 5 * swell;
+        const y = h * (1.01 - .83 * u + .46 * v + .093 * swell + .043 * fold);
+        if (y < -8 || y > h + 8) continue;
+        const light = .5 + .5 * Math.cos(11 * u + 6 * v - t * .52);
+        const size = (5.2 + 5 * light + 2.8 * fold) * (.55 + .45 * fade);
+        const tint = 1.6 * u + .62 * v + .14 * swell + .05 * t + .045 * (r % 3);
+        const idx = Math.floor((tint - Math.floor(tint)) * SPRITE_CYCLE);
+        ctx.globalAlpha = fade * (.38 + .46 * light);
         ctx.drawImage(sprites[idx], x - size / 2, y - size / 2, size, size);
       }
     }
@@ -542,19 +460,6 @@ function initDropWaveCanvas() {
     canvas.width = Math.max(1, Math.round(cssW * dpr));
     canvas.height = Math.max(1, Math.round(cssH * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const cx = cssW * 0.5;
-    const cy = cssH * 0.44;
-    const radius = Math.max(cssW, cssH) * 0.74;
-    bgGradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-    bgGradient.addColorStop(0, '#0c1a3a');
-    bgGradient.addColorStop(0.58, '#091430');
-    bgGradient.addColorStop(1, '#060d1f');
-
-    bloomGradient = ctx.createRadialGradient(cssW * 0.5, cssH * 0.54, 0, cssW * 0.5, cssH * 0.54, cssW * 0.62);
-    bloomGradient.addColorStop(0, 'rgba(56, 189, 248, 0.1)');
-    bloomGradient.addColorStop(0.45, 'rgba(56, 189, 248, 0.04)');
-    bloomGradient.addColorStop(1, 'rgba(6, 13, 31, 0)');
 
     syncAnimation();
   }
@@ -656,20 +561,14 @@ function renderPlanLockVisuals() {
     card.classList.toggle('is-plan-locked', plan.locked);
     card.setAttribute('data-plan-locked', plan.locked ? 'true' : 'false');
   });
-  document.querySelectorAll('[data-plan-badge]').forEach((badge) => {
-    const planId = badge.getAttribute('data-plan-badge');
-    const plan = getPlanState(planId);
-    badge.classList.toggle('ut-hidden', !plan.locked);
-    badge.setAttribute('aria-hidden', plan.locked ? 'false' : 'true');
-  });
 }
 
 function planCtaLabel(planId, locked) {
   if (locked) return 'Currently unavailable';
-  if (planId === 'local') return 'Use Free Local Mode';
-  if (planId === 'team') return 'Choose Team Plan';
+  if (planId === 'local') return 'Choose Local Open';
+  if (planId === 'team') return 'Choose Team';
   if (planId === 'trial') {
-    return state.trial.active ? 'Trial Active — Upload Audio' : 'Start 14-Day Free Trial';
+    return state.trial.active ? 'Upload a recording' : 'Start free trial';
   }
   return 'Select Plan';
 }
@@ -760,21 +659,13 @@ function renderTrialUI() {
   const bannerTxt = document.getElementById('pricing-trial-banner-text');
   if (banner && bannerTxt) {
     banner.classList.toggle('ut-hidden', !(t.active && !trialPlan.locked));
-    bannerTxt.textContent = `14-Day Free Trial active — ${t.daysRemaining} days left (${Math.max(0, t.filesLimit - t.filesUsed)} trial uploads remaining).`;
+    bannerTxt.textContent = `${t.daysRemaining} days remaining in Free Trial`;
   }
 
-  const upDot = document.getElementById('upload-trial-dot');
   const upTxt = document.getElementById('upload-trial-text');
-  if (upDot && upTxt) {
-    if (trialPlan.locked) {
-      upDot.style.background = 'var(--text-muted)';
-      upTxt.textContent = 'Pro Studio / 14-Day Trial • Plan changes are temporarily paused.';
-    } else {
-      upDot.style.background = t.active ? 'var(--emerald)' : 'var(--accent)';
-      upTxt.textContent = t.active
-        ? `Free Trial Active • ${t.daysRemaining} days left • ${t.filesUsed}/${t.filesLimit} recordings used`
-        : `${t.planLabel} • Start your 14-day Free Trial anytime for Pro presets.`;
-    }
+  if (upTxt) {
+    upTxt.textContent = trialPlan.locked ? 'Plan changes are temporarily paused.'
+      : t.active ? `${t.filesUsed} / ${t.filesLimit} recordings used` : `Current plan: ${t.planLabel}`;
   }
 
   const badge = document.getElementById('settings-plan-badge');
@@ -793,13 +684,14 @@ function renderTrialUI() {
       desc.textContent = 'Plan changes are temporarily paused.';
     } else {
       desc.textContent = t.active
-        ? 'Pro Studio trial presets are unlocked for this session, including bilingual SRT exports and Pro Studio presets.'
-        : 'Start your 14-day Free Trial to unlock Pro Studio presets with zero credit card.';
+        ? 'Your trial includes bilingual SRT export.'
+        : 'Try Pro Studio for 14 days without a payment card.';
     }
   }
   if (usage) usage.textContent = `${t.filesUsed} / ${t.filesLimit} recordings used`;
   if (bar) bar.style.width = `${pct}%`;
   if (days) {
+    days.hidden = trialPlan.locked;
     days.textContent = trialPlan.locked
       ? 'Plan changes are temporarily paused'
       : (t.active ? `${t.daysRemaining} days remaining in Free Trial` : '14-day Free Trial available');
@@ -823,7 +715,7 @@ function renderTrialUI() {
       actBtn.onclick = null;
       actBtn.removeAttribute('onclick');
     } else {
-      actBtn.textContent = 'Start Free Trial';
+      actBtn.textContent = 'Start free trial';
       actBtn.disabled = false;
       actBtn.removeAttribute('aria-disabled');
       actBtn.removeAttribute('title');
@@ -834,13 +726,12 @@ function renderTrialUI() {
 }
 
 /* ================= UPLOAD & PROCESSING PIPELINE ================= */
-function setDropZoneProcessing(active, meta = {}) {
+function setDropZoneProcessing(active) {
   const dz = document.getElementById('drop-zone');
   const overlay = document.getElementById('drop-processing-overlay');
-  const pctEl = document.getElementById('drop-progress-pct');
-  const stageEl = document.getElementById('drop-progress-stage');
   if (!overlay) return;
 
+  document.getElementById('drop-processing')?.removeAttribute('aria-valuenow');
   if (active) {
     overlay.classList.remove('is-leaving', 'ut-hidden');
     overlay.setAttribute('aria-hidden', 'false');
@@ -848,7 +739,7 @@ function setDropZoneProcessing(active, meta = {}) {
     dz?.setAttribute('aria-busy', 'true');
     document.getElementById('drop-idle-content')?.setAttribute('aria-hidden', 'true');
     resizeDropWave();
-  } else if (active === false) {
+  } else {
     overlay.classList.add('ut-hidden');
     overlay.classList.remove('is-leaving');
     overlay.setAttribute('aria-hidden', 'true');
@@ -857,11 +748,6 @@ function setDropZoneProcessing(active, meta = {}) {
     document.getElementById('drop-idle-content')?.removeAttribute('aria-hidden');
   }
 
-  if (pctEl && meta.pct !== undefined) {
-    const pct = Math.max(0, Math.min(100, Math.round(Number(meta.pct) || 0)));
-    pctEl.textContent = `${pct}%`;
-  }
-  if (stageEl && typeof meta.stage === 'string') stageEl.textContent = meta.stage;
 }
 
 function setupDropZone() {
@@ -869,7 +755,8 @@ function setupDropZone() {
   const input = document.getElementById('audio-file-input');
   if (!dz || !input) return;
 
-  dz.addEventListener('click', () => {
+  dz.addEventListener('click', (event) => {
+    if (event.target === input) return;
     if (dz.classList.contains('is-processing')) return;
     if (state.maintenanceMode) {
       showToast('Uploads are paused during maintenance. Please check back shortly.', 'error');
@@ -878,6 +765,7 @@ function setupDropZone() {
     input.click();
   });
   dz.addEventListener('keydown', (e) => {
+    if (e.target !== dz) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (dz.classList.contains('is-processing')) return;
@@ -915,6 +803,7 @@ function setupDropZone() {
   });
 }
 
+let pendingRecording = null;
 function handleSelectedFile(file) {
   if (document.getElementById('drop-zone')?.classList.contains('is-processing')) return;
   if (state.maintenanceMode) {
@@ -927,7 +816,11 @@ function handleSelectedFile(file) {
     return;
   }
 
-  if (!state.currentUser) return openAuthModal('login');
+  if (!state.currentUser) {
+    pendingRecording = file;
+    openAuthModal('login');
+    return;
+  }
   submitRecording(file, check.name).catch(reportStudioError);
 }
 
@@ -947,36 +840,37 @@ async function submitRecording(file, filename, resumeId) {
   const form = new FormData();
   if (file) form.append('file', file, filename);
   const pendingKey = `undertone.job.${state.currentUser.id}`;
-  setDropZoneProcessing(true, { pct: 0, stage: 'Processing...' });
+  setDropZoneProcessing(true);
   try {
     let { job } = resumeId ? await studioRequest(`/api/jobs/${encodeURIComponent(resumeId)}`) :
       await studioRequest('/api/jobs', { method: 'POST', body: form });
     if (ticket !== monitoring) return;
-    sessionStorage.setItem(pendingKey, job.id);
+    sessionValue(pendingKey, job.id);
     if (!resumeId) {
       state.trial.filesUsed++;
       renderTrialUI();
     }
     while (ticket === monitoring) {
-      const pct = Number.isFinite(Number(job.progress)) ? Number(job.progress) : 0;
-      setDropZoneProcessing(true, { pct, stage: 'Processing...' });
+      if (Number.isFinite(job.progress)) {
+        document.getElementById('drop-processing')?.setAttribute('aria-valuenow', String(job.progress));
+      }
       if (job.status === 'completed') {
         await refreshProjects();
         if (ticket === monitoring) {
-          sessionStorage.removeItem(pendingKey);
-          setDropZoneProcessing(true, { pct: 100, stage: 'Complete' });
+          sessionValue(pendingKey, null);
           const overlay = document.getElementById('drop-processing-overlay');
           overlay?.classList.add('is-leaving');
-          await new Promise(resolve => setTimeout(resolve, 420));
+          if (!motionPreference.matches) await new Promise(resolve => setTimeout(resolve, 420));
           if (ticket === monitoring) {
-            openProject(job.projectId, { fromUpload: true });
+            if (state.currentView === 'upload') openProject(job.projectId, { fromUpload: true });
+            else showToast('Recording ready in Saved Projects.', 'success');
             setDropZoneProcessing(false);
           }
         }
         return;
       }
       if (['failed', 'cancelled'].includes(job.status)) {
-        sessionStorage.removeItem(pendingKey);
+        sessionValue(pendingKey, null);
         setDropZoneProcessing(false);
         throw new Error(job.error?.message || job.status);
       }
@@ -1020,14 +914,18 @@ function currentSubtitleStyle() {
 }
 
 function initSubtitleEditor() {
-  window.createSubtitleEditor?.((next) => {
+  const panel = document.getElementById('subtitle-style-panel');
+  const stage = document.getElementById('video-stage');
+  if (!panel || !stage || !window.createSubtitleEditor) return;
+  window.createSubtitleEditor((next) => {
     subtitleStyle = next;
-    document.getElementById('video-english-toggle').checked = next.language === 'both';
+    const toggle = document.getElementById('video-english-toggle');
+    if (toggle) toggle.checked = next.language === 'both';
     updatePlayerUI();
   }).then(editor => {
     subtitleEditor = editor;
-    document.getElementById('video-stage').classList.add('is-styled');
-    document.getElementById('subtitle-style-panel').addEventListener('toggle', updatePlayerUI);
+    stage.classList.add('is-styled');
+    panel.addEventListener('toggle', updatePlayerUI);
     applyMediaModeUI();
     updatePlayerUI();
   }).catch(reportStudioError);
@@ -1036,7 +934,7 @@ function initSubtitleEditor() {
 function applyMediaModeUI() {
   const stage = document.getElementById('video-stage');
   if (stage) stage.classList.toggle('ut-hidden', !state.isVideo);
-  document.getElementById('subtitle-style-panel').classList.toggle('ut-hidden', !state.isVideo || !subtitleEditor);
+  document.getElementById('subtitle-style-panel')?.classList.toggle('ut-hidden', !state.isVideo || !subtitleEditor);
   subtitleEditor?.setStyle(currentSubtitleStyle());
   const liveBlock = document.getElementById('live-sub-block');
   if (liveBlock) liveBlock.classList.toggle('ut-hidden', state.isVideo);
@@ -1080,7 +978,7 @@ function pauseAllMedia() {
 
 function renderScrubberBars() {
   const container = document.getElementById('scrubber-bars');
-  if (!container) return;
+  if (!container || container.dataset.bound) return;
   const total = 64;
   let html = '';
   for (let i = 0; i < total; i++) {
@@ -1089,23 +987,33 @@ function renderScrubberBars() {
   }
   container.innerHTML = html;
 
-  if (!container.dataset.bound) {
-    container.dataset.bound = 'true';
-    const seekAt = (clientX) => {
-      const rect = container.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      seekTo(ratio * state.audioDuration);
+  container.dataset.bound = 'true';
+  const seekAt = ({ clientX }) => {
+    const rect = container.getBoundingClientRect();
+    if (!rect.width || !state.audioDuration) return;
+    state.replayStopAt = null;
+    seekTo((clientX - rect.left) / rect.width * state.audioDuration);
+  };
+  container.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    container.setPointerCapture(event.pointerId);
+    seekAt(event);
+  });
+  container.addEventListener('pointermove', event => {
+    if (container.hasPointerCapture(event.pointerId)) seekAt(event);
+  });
+  container.addEventListener('keydown', event => {
+    const step = event.shiftKey ? 5 : 1;
+    const positions = {
+      ArrowLeft: state.currentTime - step, ArrowDown: state.currentTime - step,
+      ArrowRight: state.currentTime + step, ArrowUp: state.currentTime + step,
+      Home: 0, End: state.audioDuration,
     };
-    container.addEventListener('click', (e) => seekAt(e.clientX));
-    container.addEventListener('touchstart', (e) => {
-      state.isScrubbing = true;
-      if (e.touches[0]) seekAt(e.touches[0].clientX);
-    }, { passive: true });
-    container.addEventListener('touchmove', (e) => {
-      if (state.isScrubbing && e.touches[0]) seekAt(e.touches[0].clientX);
-    }, { passive: true });
-    container.addEventListener('touchend', () => { state.isScrubbing = false; });
-  }
+    if (!Object.hasOwn(positions, event.key)) return;
+    event.preventDefault();
+    state.replayStopAt = null;
+    seekTo(positions[event.key]);
+  });
 }
 
 function togglePlayback() {
@@ -1170,6 +1078,7 @@ function setPlaybackRate(val) {
 }
 
 function updatePlayIcon() {
+  document.getElementById('play-pause-btn')?.setAttribute('aria-pressed', String(state.isPlaying));
   const icon = document.getElementById('play-icon');
   if (!icon) return;
   icon.innerHTML = state.isPlaying
@@ -1183,16 +1092,26 @@ function updatePlayerUI() {
   if (curEl) curEl.textContent = formatShortTime(state.currentTime);
   if (totEl) totEl.textContent = formatShortTime(state.audioDuration);
 
-  const bars = document.querySelectorAll('#scrubber-bars .ut-scrub-bar');
+  const scrubber = document.getElementById('scrubber-bars');
+  const bars = scrubber?.children || [];
   const ratio = state.audioDuration > 0 ? state.currentTime / state.audioDuration : 0;
   const playedCount = Math.floor(ratio * bars.length);
-  bars.forEach((bar, idx) => bar.classList.toggle('is-played', idx <= playedCount));
+  if (scrubber) {
+    scrubber.setAttribute('aria-valuemax', String(state.audioDuration));
+    scrubber.setAttribute('aria-valuenow', String(Math.min(state.currentTime, state.audioDuration)));
+    scrubber.setAttribute('aria-valuetext', `${formatShortTime(state.currentTime)} / ${formatShortTime(state.audioDuration)}`);
+    scrubber.style.setProperty('--played', `${Math.min(1, ratio) * 100}%`);
+    if (Number(scrubber.dataset.played) !== playedCount) {
+      scrubber.dataset.played = String(playedCount);
+      Array.from(bars).forEach((bar, idx) => bar.classList.toggle('is-played', idx < playedCount));
+    }
+  }
 
   const active = state.segments.find((s) => state.currentTime >= s.start && state.currentTime < s.end);
   const subCkb = document.getElementById('live-sub-ckb');
   const subEn = document.getElementById('live-sub-en');
-  if (subCkb) subCkb.textContent = active?.ckb || '';
-  if (subEn) subEn.textContent = active?.en || '';
+  if (subCkb && subCkb.textContent !== (active?.ckb || '')) subCkb.textContent = active?.ckb || '';
+  if (subEn && subEn.textContent !== (active?.en || '')) subEn.textContent = active?.en || '';
 
   const vSubCkb = document.getElementById('video-sub-ckb');
   const vSubEn = document.getElementById('video-sub-en');
@@ -1204,17 +1123,22 @@ function updatePlayerUI() {
     vSubEn.classList.toggle('ut-hidden', !showEnglish || !enText);
   }
   if (subtitleEditor) {
-    const example = !active && !state.isPlaying && document.getElementById('subtitle-style-panel').open
+    const example = !active && !state.isPlaying && document.getElementById('subtitle-style-panel')?.open
       ? state.segments.find(seg => seg.ckb || seg.en) : null;
     subtitleEditor.render(state.isVideo ? active || example : null, example ? (example.start + example.end) / 2 : state.currentTime);
   }
 
-  document.querySelectorAll('.ut-seg-card').forEach((card) => {
-    card.classList.toggle('is-active', active && card.dataset.segId === active.id);
-  });
+  const nextCard = active && segmentCards.get(String(active.id));
+  if (nextCard !== highlightedCard) {
+    highlightedCard?.classList.remove('is-active');
+    nextCard?.classList.add('is-active');
+    highlightedCard = nextCard;
+  }
 }
 
 /* ================= SUBTITLE SEGMENT EDITOR ================= */
+const segmentCards = new Map();
+let highlightedCard;
 function segmentDurationSeconds(segment) {
   const value = Number(segment?.end) - Number(segment?.start);
   return Number.isFinite(value) && value > 0 ? Math.min(3600, value) : null;
@@ -1283,14 +1207,15 @@ function syncSegmentCardText(segment) {
 }
 
 function renderSegments() {
-  document.getElementById('workspace-editor').hidden = !state.currentProjectId;
-  document.getElementById('workspace-empty').hidden = Boolean(state.currentProjectId);
+  const editor = document.getElementById('workspace-editor');
+  const empty = document.getElementById('workspace-empty');
+  if (!editor || !empty) return;
+  editor.hidden = !state.currentProjectId;
+  empty.hidden = Boolean(state.currentProjectId);
+  segmentCards.clear();
+  highlightedCard = null;
   const container = document.getElementById('segments-container');
   const countBadge = document.getElementById('segment-count-badge');
-  const wsSummary = document.getElementById('ws-model-summary');
-  if (wsSummary) {
-    wsSummary.textContent = `faster-whisper ${state.settings.whisperModel} • ${state.settings.translationModel} (ckb_Arab)`;
-  }
   updateRefinementUI();
   if (!container) return;
 
@@ -1321,21 +1246,22 @@ function renderSegments() {
           <button type="button" class="ut-btn ut-btn-outline ut-btn-xs" onclick="splitSegment('${escapeHtml(seg.id)}')">Split</button>
           ${i < filtered.length - 1 ? `<button type="button" class="ut-btn ut-btn-outline ut-btn-xs" onclick="mergeWithNext('${escapeHtml(seg.id)}')">Merge</button>` : ''}
           <button type="button" class="ut-btn ut-btn-danger ut-btn-xs" onclick="deleteSegment('${escapeHtml(seg.id)}')">Delete</button>
-          ${subtitleRefinementEnabled && seg.en.trim() ? `<button type="button" class="ut-btn ut-btn-outline ut-btn-xs ut-refine-one-btn" onclick="refineSubtitle('${escapeHtml(seg.id)}', this)" ${refineAllRun ? 'disabled' : ''}>Refine with AI</button>` : ''}
+          ${subtitleRefinementEnabled && seg.en.trim() ? `<button type="button" class="ut-btn ut-btn-outline ut-btn-xs ut-refine-one-btn" onclick="refineSubtitle('${escapeHtml(seg.id)}', this)" ${refineAllRun ? 'disabled' : ''}>Refine line</button>` : ''}
         </div>
       </div>
       <div class="ut-seg-grid">
         <div>
-          <label class="ut-field-label">English Transcript (LTR)</label>
-          <textarea class="ut-textarea" rows="2" onfocus="if(state.settings.autoPauseOnEdit && state.isPlaying) stopPlayback();" oninput="updateSegmentText('${escapeHtml(seg.id)}', 'en', this.value)">${escapeHtml(seg.en)}</textarea>
+          <label class="ut-field-label">English transcript</label>
+          <textarea class="ut-textarea" lang="en" dir="ltr" aria-label="English transcript" rows="2" onfocus="if(state.settings.autoPauseOnEdit && state.isPlaying) stopPlayback();" oninput="updateSegmentText('${escapeHtml(seg.id)}', 'en', this.value)">${escapeHtml(seg.en)}</textarea>
         </div>
         <div>
-          <label class="ut-field-label is-blue">Kurdish Sorani (<span class="sorani-rtl">کوردی سۆرانی</span>)</label>
-          <textarea class="ut-textarea sorani-rtl" rows="2" dir="rtl" style="font-size:${fontSize}px;" onfocus="if(state.settings.autoPauseOnEdit && state.isPlaying) stopPlayback();" oninput="updateSegmentText('${escapeHtml(seg.id)}', 'ckb', this.value)">${escapeHtml(seg.ckb)}</textarea>
+          <label class="ut-field-label is-blue">Kurdish Sorani</label>
+          <textarea class="ut-textarea sorani-rtl" lang="ckb" aria-label="کوردی سۆرانی" rows="2" dir="rtl" style="font-size:${fontSize}px;" onfocus="if(state.settings.autoPauseOnEdit && state.isPlaying) stopPlayback();" oninput="updateSegmentText('${escapeHtml(seg.id)}', 'ckb', this.value)">${escapeHtml(seg.ckb)}</textarea>
         </div>
       </div>
     </article>
   `).join('');
+  for (const card of container.children) segmentCards.set(card.dataset.segId, card);
   updatePlayerUI();
 }
 
@@ -1364,7 +1290,7 @@ function showRefinementError(error) {
 
 function refineSubtitle(id, button) {
   if (refineAllRun) {
-    showToast('Wait for Refine All Subtitles to finish.', 'info');
+    showToast('Wait for the current edit to finish.', 'info');
     return;
   }
   const segment = state.segments.find(item => item.id === id);
@@ -1518,15 +1444,18 @@ function undoRefinedSubtitles() {
 
 async function loadTranslationGlossary() {
   const owner = state.currentUser?.id;
-  if (!owner) return;
+  const field = document.getElementById('translation-glossary');
+  if (!owner || !field) return;
+  const before = field.value;
   const { terms } = await studioRequest('/api/auth/glossary');
-  if (state.currentUser?.id === owner) {
-    document.getElementById('translation-glossary').value = terms.map(({ en, ckb }) => `${en} = ${ckb}`).join('\n');
+  if (state.currentUser?.id === owner && field.value === before) {
+    field.value = terms.map(({ en, ckb }) => `${en} = ${ckb}`).join('\n');
   }
 }
 
 async function saveTranslationGlossary() {
   const field = document.getElementById('translation-glossary');
+  if (!field) return;
   const terms = field.value.split(/\r?\n/).filter(line => line.trim()).map(line => {
     const split = line.indexOf('=');
     return split < 0 ? {} : { en: line.slice(0, split), ckb: line.slice(split + 1) };
@@ -1569,12 +1498,12 @@ function addNewSegment() {
     id: `seg-${Date.now()}`,
     start,
     end,
-    en: 'New English line...',
-    ckb: 'دێڕی نوێی کوردی سۆرانی...',
+    en: '',
+    ckb: '',
   });
   if (end > state.audioDuration) state.audioDuration = end;
   renderSegments();
-  showToast('Added new subtitle segment.');
+  showToast('Line added.');
 }
 
 function splitSegment(id) {
@@ -1590,7 +1519,7 @@ function splitSegment(id) {
   const second = { id: `seg-${Date.now()}`, start: mid, end: seg.end, en: enWords.slice(enMid).join(' ') || '...', ckb: ckbWords.slice(ckbMid).join(' ') || '...' };
   state.segments.splice(idx, 1, first, second);
   renderSegments();
-  showToast('Segment split into two lines.');
+  showToast('Line split.');
 }
 
 function mergeWithNext(id) {
@@ -1603,7 +1532,7 @@ function mergeWithNext(id) {
   a.ckb = `${a.ckb.trim()} ${b.ckb.trim()}`.trim();
   state.segments.splice(idx + 1, 1);
   renderSegments();
-  showToast('Segments merged.');
+  showToast('Lines joined.');
 }
 
 function deleteSegment(id) {
@@ -1614,7 +1543,7 @@ function deleteSegment(id) {
   showConfirmModal('Delete Segment', 'Remove this subtitle segment from the timeline?', () => {
     state.segments = state.segments.filter((s) => s.id !== id);
     renderSegments();
-    showToast('Segment removed.');
+    showToast('Line deleted.');
   });
 }
 
@@ -1724,6 +1653,8 @@ async function saveCurrentProject() {
 }
 
 function clearUserWorkspace() {
+  const glossary = document.getElementById('translation-glossary');
+  if (glossary) glossary.value = '';
   state.currentUser = null;
   state.projects = [];
   Object.assign(state.trial, { active: false, plan: 'local', planLabel: 'Local Open', filesUsed: 0 });
@@ -1754,8 +1685,10 @@ function resetWorkspace() {
     try { el.load(); } catch (e) { /* ignore */ }
   });
   applyMediaModeUI();
-  document.getElementById('ws-project-title').value = '';
-  document.getElementById('ws-audio-badge').textContent = '';
+  const title = document.getElementById('ws-project-title');
+  const badge = document.getElementById('ws-audio-badge');
+  if (title) title.value = '';
+  if (badge) badge.textContent = '';
   updatePlayerUI();
   setDropZoneProcessing(false);
   renderSegments();
@@ -1766,11 +1699,12 @@ function renderProjects() {
   if (!grid) return;
   const q = (document.getElementById('projects-search')?.value || '').trim().toLowerCase();
   const list = q
-    ? state.projects.filter((p) => p.title.toLowerCase().includes(q) || p.audioName.toLowerCase().includes(q))
+    ? state.projects.filter((p) => [p.title, p.audioName].some(value => value?.toLowerCase().includes(q)))
     : state.projects;
 
   if (list.length === 0) {
-    grid.innerHTML = `<div class="ut-card ut-card-pad" style="grid-column:1/-1;text-align:center;"><p class="ut-muted">No saved projects yet. Upload an audio or video file to create one.</p></div>`;
+    grid.innerHTML = `<div class="ut-card ut-card-pad ut-projects-empty"><p class="ut-muted">${q ? 'No matching projects. Try a different search.' : 'Your saved projects will appear here.'}</p>
+      <button type="button" class="ut-btn ut-btn-outline ut-btn-sm" onclick="${q ? "document.getElementById('projects-search').value='';renderProjects()" : "navigateTo('upload')"}">${q ? 'Clear search' : 'Upload a recording'}</button></div>`;
     return;
   }
 
@@ -1778,12 +1712,13 @@ function renderProjects() {
     <div class="ut-card ut-card-pad" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-          <span class="ut-badge-pill ut-mono">${formatShortTime(p.duration)}</span>
-          <span class="ut-badge-pill">${isVideoProject(p) ? 'Video' : 'Audio'}</span>
+          <span class="ut-mono">${formatShortTime(p.duration)}</span>
+          <span>${isVideoProject(p) ? 'Video' : 'Audio'}</span>
           <span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(p.updatedAt)}</span>
         </div>
         <h3 class="ut-h3">${escapeHtml(p.title)}</h3>
-        <p class="ut-muted" style="font-size:12.5px;">${escapeHtml(p.audioName)} &bull; ${p.segments.length} segments</p>
+        <p class="ut-muted" style="font-size:12.5px;"><bdi>${escapeHtml(p.audioName)}</bdi></p>
+        <span class="ut-muted">${p.segments.length} ${p.segments.length === 1 ? 'segment' : 'segments'}</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
         <button type="button" class="ut-btn ut-btn-primary ut-btn-xs" onclick="openProject('${escapeHtml(p.id)}')">Open</button>
@@ -1794,13 +1729,16 @@ function renderProjects() {
   `).join('');
 }
 
-function openProject(id, { fromUpload = false, preserveScroll = false } = {}) {
+function openProject(id, { fromUpload = false, alreadyHere = false } = {}) {
   const p = state.projects.find((item) => item.id === id);
   if (!p) return;
+  const filter = document.getElementById('segment-search');
+  if (filter && state.currentProjectId !== id) filter.value = '';
   stopPlayback();
   state.replayStopAt = null;
   state.audioUrl = `/api/jobs/${encodeURIComponent(p.jobId)}/audio`;
   state.currentProjectId = p.id;
+  if (state.currentUser) sessionValue(`ut_project_${state.currentUser.id}`, p.id);
   state.projectTitle = p.title;
   state.audioName = p.audioName;
   state.isVideo = isVideoProject(p);
@@ -1845,11 +1783,9 @@ function openProject(id, { fromUpload = false, preserveScroll = false } = {}) {
   const t = document.getElementById('ws-project-title');
   if (t) t.value = p.title;
   const b = document.getElementById('ws-audio-badge');
-  if (b) b.textContent = state.isVideo ? `${p.audioName} • Video` : p.audioName;
-  updatePlayerUI();
-  renderScrubberBars();
-  renderSegments();
-  navigateTo('workspace', { instant: fromUpload, preserveScroll: fromUpload || preserveScroll });
+  if (b) b.textContent = p.audioName;
+  if (alreadyHere) renderSegments();
+  else navigateTo('workspace', { instant: fromUpload, preserveScroll: fromUpload });
 }
 
 function duplicateProject(id) {
@@ -2160,7 +2096,17 @@ function clearAuthError() {
   box.classList.add('ut-hidden');
 }
 
-function showAuthError(message) {
+function showAuthError(message, fieldId) {
+  if (fieldId) {
+    const field = document.getElementById(fieldId);
+    const error = document.getElementById(`${fieldId}-error`);
+    field?.focus();
+    if (field && error) {
+      error.textContent = message;
+      field.setAttribute('aria-invalid', 'true');
+      return;
+    }
+  }
   const box = document.getElementById('auth-form-error');
   if (!box) {
     showToast(message, 'error');
@@ -2179,6 +2125,7 @@ function openAuthModal(mode) {
 }
 
 function closeAuthModal() {
+  pendingRecording = null;
   document.getElementById('auth-modal')?.classList.add('ut-hidden');
   clearAuthError();
 }
@@ -2222,8 +2169,8 @@ function setAuthMode(mode) {
   if (title) title.textContent = isSignup ? 'Create your account' : 'Log in to KurdSub';
   if (sub) {
     sub.textContent = isSignup
-      ? 'Create your account with a unique username. No credit card required.'
-      : 'Use your username or email and password to access your studio.';
+      ? 'Choose a username for your account.'
+      : 'Sign in to open your saved projects.';
   }
   if (submit) submit.textContent = isSignup ? 'Create account' : 'Log in';
   clearAuthError();
@@ -2240,6 +2187,7 @@ function togglePasswordVisibility() {
 
 async function submitAuthForm(e) {
   e.preventDefault();
+  if (document.getElementById('auth-submit-btn')?.disabled) return;
   clearAuthError();
 
   const isSignup = state.authMode === 'signup';
@@ -2254,23 +2202,19 @@ async function submitAuthForm(e) {
     const email = (document.getElementById('auth-email')?.value || '').trim().toLowerCase();
 
     if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) {
-      showAuthError('Username must be 3–24 characters using only letters, numbers, and underscores.');
-      document.getElementById('auth-username')?.focus();
+      showAuthError('Username must be 3–24 characters using only letters, numbers, and underscores.', 'auth-username');
       return;
     }
     if (!fullName) {
-      showAuthError('Enter your full name.');
-      document.getElementById('auth-name')?.focus();
+      showAuthError('Enter your full name.', 'auth-name');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showAuthError('Enter a valid email address.');
-      document.getElementById('auth-email')?.focus();
+      showAuthError('Enter a valid email address.', 'auth-email');
       return;
     }
     if (password.length < 8) {
-      showAuthError('Password must be at least 8 characters.');
-      document.getElementById('auth-password')?.focus();
+      showAuthError('Password must be at least 8 characters.', 'auth-password');
       return;
     }
     endpoint = '/api/auth/register';
@@ -2278,20 +2222,17 @@ async function submitAuthForm(e) {
   } else {
     const identifier = (document.getElementById('auth-identifier')?.value || '').trim();
     if (!identifier) {
-      showAuthError('Enter your username or email.');
-      document.getElementById('auth-identifier')?.focus();
+      showAuthError('Enter your username or email.', 'auth-identifier');
       return;
     }
     if (!password) {
-      showAuthError('Enter your password.');
-      document.getElementById('auth-password')?.focus();
+      showAuthError('Enter your password.', 'auth-password');
       return;
     }
     endpoint = '/api/auth/login';
     payload = { identifier, password };
   }
 
-  const idleLabel = isSignup ? 'Create account' : 'Log in';
   if (submitBtn) {
     submitBtn.disabled = true;
     submitBtn.style.opacity = '0.7';
@@ -2330,11 +2271,16 @@ async function submitAuthForm(e) {
     }
 
     applyAuthenticatedUser(user);
+    const recording = pendingRecording;
     document.getElementById('auth-form')?.reset();
     closeAuthModal();
+    if (recording && state.currentView === 'upload' && state.currentUser) {
+      handleSelectedFile(recording);
+      return;
+    }
     const u = state.currentUser;
     if (isSignup) {
-      showToast(`Welcome, ${authDisplayName(u)}! Your account is ready.`, 'success');
+      showToast('Account created.', 'success');
     } else {
       showToast(`Signed in as ${authHandle(u) || authDisplayName(u)}.`, 'success');
     }
@@ -2360,11 +2306,11 @@ async function restoreAuthSession() {
       const data = await res.json().catch(() => null);
       if (data && data.user) {
         applyAuthenticatedUser(data.user);
-        const pending = sessionStorage.getItem(`undertone.job.${data.user.id}`);
+        const pending = sessionValue(`undertone.job.${data.user.id}`);
         if (pending) {
-          navigateTo('upload', { preserveScroll: true });
+          if (viewFromHash() === 'upload') navigateTo('upload', { fromHistory: true, preserveScroll: true });
           submitRecording(null, 'Checking job…', pending).catch(reportStudioError);
-          return true;
+          return state.currentView === 'upload';
         }
         return;
       }
@@ -2481,8 +2427,9 @@ function closeLegalModal() {
 /* ================= RUNTIME UI CONFIGURATION ================= */
 function configureRuntimeUI() {
   const note = document.getElementById('dropzone-privacy-note');
+  if (!note) return;
   note.textContent = state.maintenanceMode ? 'Uploads are paused for maintenance.' :
-    `Your local CPU worker processes this audio or video file. Limit: ${state.runtimeMaxFileSizeMb || CONFIG.maxFileSizeMb} MB.`;
+    `Processed on this server · Up to ${state.runtimeMaxFileSizeMb || CONFIG.maxFileSizeMb} MB`;
 }
 
 function publicConfigUrl() {
@@ -2503,7 +2450,6 @@ function applyPublicConfig(cfg) {
   if (cfg.models && typeof cfg.models === 'object') {
     if (cfg.models.whisper) state.settings.whisperModel = cfg.models.whisper;
     if (cfg.models.translation) state.settings.translationModel = cfg.models.translation;
-    renderSegments();
   }
 
   if (cfg.maintenanceMode) {
@@ -2511,7 +2457,7 @@ function applyPublicConfig(cfg) {
     const banner = document.getElementById('maintenance-banner');
     const msg = document.getElementById('maintenance-message');
     if (msg) {
-      msg.textContent = cfg.maintenanceMessage || 'KurdSub is temporarily under maintenance. Uploads are paused — please check back shortly.';
+      msg.textContent = cfg.maintenanceMessage || 'Uploads are paused during maintenance. Please check back shortly.';
     }
     if (banner) banner.classList.remove('ut-hidden');
     const dz = document.getElementById('drop-zone');
@@ -2622,8 +2568,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   configureRuntimeUI();
   applyMediaModeUI();
   loadPublicConfig();
-  buildHeroWaveform();
-  initCtaWaveCanvas();
+  const masthead = document.querySelector('.ut-header-wrap');
+  const updateHeader = () => masthead?.classList.toggle('is-scrolled', window.scrollY > 12);
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
   initDropWaveCanvas();
   setupDropZone();
   renderScrubberBars();
